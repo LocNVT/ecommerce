@@ -1,0 +1,17 @@
+E:\LocNVT\VideCoding\e-commerce\src\ECommerce.Infrastructure\bin\Debug\net9.0\ECommerce.Infrastructure.deps.json
+E:\LocNVT\VideCoding\e-commerce\src\ECommerce.Infrastructure\bin\Debug\net9.0\ECommerce.Infrastructure.dll
+E:\LocNVT\VideCoding\e-commerce\src\ECommerce.Infrastructure\bin\Debug\net9.0\ECommerce.Infrastructure.pdb
+E:\LocNVT\VideCoding\e-commerce\src\ECommerce.Infrastructure\bin\Debug\net9.0\ECommerce.Application.dll
+E:\LocNVT\VideCoding\e-commerce\src\ECommerce.Infrastructure\bin\Debug\net9.0\ECommerce.Domain.dll
+E:\LocNVT\VideCoding\e-commerce\src\ECommerce.Infrastructure\bin\Debug\net9.0\ECommerce.Application.pdb
+E:\LocNVT\VideCoding\e-commerce\src\ECommerce.Infrastructure\bin\Debug\net9.0\ECommerce.Domain.pdb
+E:\LocNVT\VideCoding\e-commerce\src\ECommerce.Infrastructure\obj\Debug\net9.0\ECommerce.Infrastructure.csproj.AssemblyReference.cache
+E:\LocNVT\VideCoding\e-commerce\src\ECommerce.Infrastructure\obj\Debug\net9.0\ECommerce.Infrastructure.GeneratedMSBuildEditorConfig.editorconfig
+E:\LocNVT\VideCoding\e-commerce\src\ECommerce.Infrastructure\obj\Debug\net9.0\ECommerce.Infrastructure.AssemblyInfoInputs.cache
+E:\LocNVT\VideCoding\e-commerce\src\ECommerce.Infrastructure\obj\Debug\net9.0\ECommerce.Infrastructure.AssemblyInfo.cs
+E:\LocNVT\VideCoding\e-commerce\src\ECommerce.Infrastructure\obj\Debug\net9.0\ECommerce.Infrastructure.csproj.CoreCompileInputs.cache
+E:\LocNVT\VideCoding\e-commerce\src\ECommerce.Infrastructure\obj\Debug\net9.0\ECommerc.B0B31267.Up2Date
+E:\LocNVT\VideCoding\e-commerce\src\ECommerce.Infrastructure\obj\Debug\net9.0\ECommerce.Infrastructure.dll
+E:\LocNVT\VideCoding\e-commerce\src\ECommerce.Infrastructure\obj\Debug\net9.0\refint\ECommerce.Infrastructure.dll
+E:\LocNVT\VideCoding\e-commerce\src\ECommerce.Infrastructure\obj\Debug\net9.0\ECommerce.Infrastructure.pdb
+E:\LocNVT\VideCoding\e-commerce\src\ECommerce.Infrastructure\obj\Debug\net9.0\ref\ECommerce.Infrastructure.dll
