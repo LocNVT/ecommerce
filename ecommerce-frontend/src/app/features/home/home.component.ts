@@ -4,6 +4,7 @@ import { RouterLink } from '@angular/router';
 import { MatButtonModule } from '@angular/material/button';
 import { MatIconModule } from '@angular/material/icon';
 import { MatSnackBar, MatSnackBarModule } from '@angular/material/snack-bar';
+import { TranslocoModule } from '@jsverse/transloco';
 import { ProductCardComponent } from '../../shared/components/product-card/product-card.component';
 import { LoadingComponent } from '../../shared/components/loading/loading.component';
 import { ProductService } from '../../core/services/product.service';
@@ -18,20 +19,20 @@ import { Category } from '../../core/models/category.model';
   standalone: true,
   imports: [
     CommonModule, RouterLink, MatButtonModule, MatIconModule,
-    MatSnackBarModule, ProductCardComponent, LoadingComponent
+    MatSnackBarModule, TranslocoModule, ProductCardComponent, LoadingComponent
   ],
   template: `
     <!-- Hero -->
     <section class="hero">
       <div class="hero-content">
-        <h1>Shop the Latest Trends</h1>
-        <p>Discover amazing products at unbeatable prices</p>
+        <h1>{{ 'home.heroTitle' | transloco }}</h1>
+        <p>{{ 'home.heroSubtitle' | transloco }}</p>
         <div class="hero-actions">
-          <a mat-raised-button color="accent" routerLink="/products" class="cta-btn">
-            Shop Now <mat-icon>arrow_forward</mat-icon>
+          <a mat-flat-button color="primary" routerLink="/products" class="cta-btn">
+            {{ 'common.shopNow' | transloco }} <mat-icon>arrow_forward</mat-icon>
           </a>
           <a mat-stroked-button routerLink="/products" class="cta-btn-secondary">
-            Explore Categories
+            {{ 'home.exploreCategories' | transloco }}
           </a>
         </div>
       </div>
@@ -39,7 +40,7 @@ import { Category } from '../../core/models/category.model';
 
     <!-- Categories -->
     <section class="section container">
-      <h2 class="section-title">Shop by Category</h2>
+      <h2 class="section-title">{{ 'home.shopByCategory' | transloco }}</h2>
       @if (loadingCategories) {
         <app-loading minHeight="120px" />
       } @else {
@@ -50,7 +51,7 @@ import { Category } from '../../core/models/category.model';
                 <mat-icon>category</mat-icon>
               </div>
               <span class="cat-name">{{ cat.name }}</span>
-              <span class="cat-count">{{ cat.productCount }} items</span>
+              <span class="cat-count">{{ cat.productCount }} {{ 'common.items' | transloco }}</span>
             </a>
           }
         </div>
@@ -60,8 +61,8 @@ import { Category } from '../../core/models/category.model';
     <!-- Featured Products -->
     <section class="section container">
       <div class="section-header">
-        <h2 class="section-title">Featured Products</h2>
-        <a mat-button routerLink="/products" color="primary">View All <mat-icon>arrow_forward</mat-icon></a>
+        <h2 class="section-title">{{ 'home.featuredProducts' | transloco }}</h2>
+        <a mat-button routerLink="/products" color="primary">{{ 'common.viewAll' | transloco }} <mat-icon>arrow_forward</mat-icon></a>
       </div>
       @if (loadingProducts) {
         <app-loading />
@@ -77,8 +78,8 @@ import { Category } from '../../core/models/category.model';
     <!-- New Arrivals -->
     <section class="section container">
       <div class="section-header">
-        <h2 class="section-title">New Arrivals</h2>
-        <a mat-button routerLink="/products" [queryParams]="{sortBy: 'createdAt'}" color="primary">View All <mat-icon>arrow_forward</mat-icon></a>
+        <h2 class="section-title">{{ 'home.newArrivals' | transloco }}</h2>
+        <a mat-button routerLink="/products" [queryParams]="{sortBy: 'createdAt'}" color="primary">{{ 'common.viewAll' | transloco }} <mat-icon>arrow_forward</mat-icon></a>
       </div>
       @if (loadingNew) {
         <app-loading />
@@ -94,39 +95,41 @@ import { Category } from '../../core/models/category.model';
     <!-- Promo Banner -->
     <section class="promo-banner">
       <div class="promo-content">
-        <h2>Free Shipping on Orders Over $50</h2>
-        <p>Use code <strong>FREESHIP</strong> at checkout</p>
-        <a mat-raised-button color="primary" routerLink="/products">Shop Now</a>
+        <h2>{{ 'home.promoTitle' | transloco }}</h2>
+        <p>{{ 'home.promoDesc' | transloco:{ code: 'FREESHIP' } }}</p>
+        <a mat-flat-button color="primary" routerLink="/products">{{ 'common.shopNow' | transloco }}</a>
       </div>
     </section>
   `,
   styles: [`
     .hero {
-      background: linear-gradient(135deg, #4a148c 0%, #7c4dff 50%, #e040fb 100%);
-      color: white;
-      padding: 96px 24px;
+      background: var(--accent-subtle);
+      border-bottom: 1px solid var(--border);
+      color: var(--text);
+      padding: 104px 24px;
       text-align: center;
     }
-    .hero-content h1 { font-size: clamp(2rem, 5vw, 3.5rem); font-weight: 800; margin: 0 0 16px; }
-    .hero-content p { font-size: 1.2rem; margin: 0 0 32px; opacity: .9; }
-    .hero-actions { display: flex; gap: 16px; justify-content: center; flex-wrap: wrap; }
-    .cta-btn { height: 52px; font-size: 1.1rem; padding: 0 32px; }
-    .cta-btn-secondary { color: white; border-color: rgba(255,255,255,.6); height: 52px; font-size: 1.1rem; padding: 0 32px; }
+    .hero-content h1 { font-size: clamp(2rem, 5vw, 3.5rem); font-weight: 800; letter-spacing: -.03em; margin: 0 0 16px; }
+    .hero-content p { font-size: 1.2rem; margin: 0 0 32px; color: var(--text-muted); }
+    .hero-actions { display: flex; gap: 12px; justify-content: center; flex-wrap: wrap; }
+    .cta-btn { height: 52px; font-size: 1.05rem; padding: 0 32px; border-radius: var(--radius-sm); font-weight: 600; }
+    .cta-btn-secondary { height: 52px; font-size: 1.05rem; padding: 0 32px; border-radius: var(--radius-sm); font-weight: 600; color: var(--accent); border-color: var(--accent); }
     .section { padding: 64px 0; }
     .section-header { display: flex; align-items: center; justify-content: space-between; margin-bottom: 24px; }
     .categories-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(160px, 1fr)); gap: 16px; }
     .category-card {
       display: flex; flex-direction: column; align-items: center; justify-content: center;
-      background: white; border-radius: 12px; padding: 24px 16px; text-decoration: none;
-      color: inherit; transition: transform .2s, box-shadow .2s; border: 2px solid transparent;
-      &:hover { transform: translateY(-4px); box-shadow: 0 8px 24px rgba(0,0,0,.1); border-color: #7c4dff; }
+      background: var(--surface); border-radius: var(--radius); padding: 24px 16px; text-decoration: none;
+      color: inherit; transition: transform .2s, box-shadow .2s, border-color .2s; border: 1px solid var(--border);
+      &:hover { transform: translateY(-4px); box-shadow: var(--shadow-md); border-color: var(--accent); }
     }
-    .cat-icon { width: 56px; height: 56px; border-radius: 50%; background: #f3e5f5; display: flex; align-items: center; justify-content: center; margin-bottom: 12px; mat-icon { color: #7c4dff; font-size: 2rem; } }
+    .cat-icon { width: 56px; height: 56px; border-radius: 50%; background: var(--accent-subtle); display: flex; align-items: center; justify-content: center; margin-bottom: 12px; mat-icon { color: var(--accent); font-size: 2rem; width: 2rem; height: 2rem; } }
     .cat-name { font-weight: 600; font-size: .95rem; }
-    .cat-count { font-size: .8rem; color: #777; }
-    .promo-banner { background: linear-gradient(90deg, #ff6f00, #ffc400); padding: 64px 24px; text-align: center; margin-top: 32px; }
-    .promo-content h2 { color: white; font-size: 2rem; margin: 0 0 8px; }
-    .promo-content p { color: rgba(255,255,255,.9); margin: 0 0 24px; font-size: 1.1rem; }
+    .cat-count { font-size: .8rem; color: var(--text-muted); }
+    .promo-banner { background: var(--text); padding: 64px 24px; text-align: center; margin-top: 32px; }
+    .promo-content h2 { color: white; font-size: 2rem; letter-spacing: -.02em; margin: 0 0 8px; }
+    .promo-content p { color: rgba(255,255,255,.75); margin: 0 0 24px; font-size: 1.1rem; }
+    .promo-content strong { color: #fff; }
   `]
 })
 export class HomeComponent implements OnInit {
