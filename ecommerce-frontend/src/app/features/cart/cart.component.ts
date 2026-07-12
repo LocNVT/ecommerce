@@ -7,7 +7,9 @@ import { MatIconModule } from '@angular/material/icon';
 import { MatTableModule } from '@angular/material/table';
 import { MatDividerModule } from '@angular/material/divider';
 import { MatSnackBar, MatSnackBarModule } from '@angular/material/snack-bar';
+import { TranslocoModule, TranslocoService } from '@jsverse/transloco';
 import { LoadingComponent } from '../../shared/components/loading/loading.component';
+import { AppCurrencyPipe } from '../../shared/pipes/app-currency.pipe';
 import { CartService } from '../../core/services/cart.service';
 import { AuthService } from '../../core/services/auth.service';
 import { Cart, CartItem, LocalCartItem } from '../../core/models/cart.model';
@@ -18,12 +20,13 @@ import { Cart, CartItem, LocalCartItem } from '../../core/models/cart.model';
   imports: [
     CommonModule, RouterLink, FormsModule,
     MatButtonModule, MatIconModule, MatTableModule,
-    MatDividerModule, MatSnackBarModule, LoadingComponent
+    MatDividerModule, MatSnackBarModule, LoadingComponent,
+    TranslocoModule, AppCurrencyPipe
   ],
   template: `
     <div class="container" style="padding: 32px 24px;">
       <div class="page-header">
-        <h1>Shopping Cart</h1>
+        <h1>{{ 'cart.title' | transloco }}</h1>
       </div>
 
       @if (loading) {
@@ -31,9 +34,9 @@ import { Cart, CartItem, LocalCartItem } from '../../core/models/cart.model';
       } @else if (items.length === 0) {
         <div class="empty-cart">
           <mat-icon>shopping_cart</mat-icon>
-          <h3>Your cart is empty</h3>
-          <p>Add some products to get started!</p>
-          <a mat-raised-button color="primary" routerLink="/products">Continue Shopping</a>
+          <h3>{{ 'cart.emptyTitle' | transloco }}</h3>
+          <p>{{ 'cart.emptySubtitle' | transloco }}</p>
+          <a mat-raised-button color="primary" routerLink="/products">{{ 'cart.continueShopping' | transloco }}</a>
         </div>
       } @else {
         <div class="cart-layout">
@@ -44,12 +47,12 @@ import { Cart, CartItem, LocalCartItem } from '../../core/models/cart.model';
                 <img [src]="item.productImageUrl || 'https://via.placeholder.com/80x80'" [alt]="item.productName" class="item-image" />
                 <div class="item-details">
                   <h4 class="item-name">{{ item.productName }}</h4>
-                  <p class="item-sku">SKU: {{ item.productSku }}</p>
+                  <p class="item-sku">{{ 'cart.sku' | transloco }}: {{ item.productSku }}</p>
                   <div class="item-price">
                     @if (isServerCart) {
-                      {{ getServerItemPrice(item) | currency }}
+                      {{ getServerItemPrice(item) | appCurrency }}
                     } @else {
-                      {{ getLocalItemPrice(item) | currency }}
+                      {{ getLocalItemPrice(item) | appCurrency }}
                     }
                   </div>
                 </div>
@@ -64,9 +67,9 @@ import { Cart, CartItem, LocalCartItem } from '../../core/models/cart.model';
                 </div>
                 <div class="item-total">
                   @if (isServerCart) {
-                    {{ getServerItemTotal(item) | currency }}
+                    {{ getServerItemTotal(item) | appCurrency }}
                   } @else {
-                    {{ getLocalItemTotal(item) | currency }}
+                    {{ getLocalItemTotal(item) | appCurrency }}
                   }
                 </div>
                 <button mat-icon-button color="warn" (click)="removeItem(item)">
@@ -78,38 +81,38 @@ import { Cart, CartItem, LocalCartItem } from '../../core/models/cart.model';
 
           <!-- Summary -->
           <div class="cart-summary">
-            <h3>Order Summary</h3>
+            <h3>{{ 'cart.orderSummary' | transloco }}</h3>
             <mat-divider />
             <div class="summary-row">
-              <span>Subtotal ({{ items.length }} items)</span>
-              <span>{{ subTotal | currency }}</span>
+              <span>{{ 'cart.subtotalItems' | transloco: { count: items.length } }}</span>
+              <span>{{ subTotal | appCurrency }}</span>
             </div>
             <div class="summary-row">
-              <span>Shipping</span>
-              <span>{{ subTotal >= 50 ? 'Free' : '$9.99' }}</span>
+              <span>{{ 'cart.shipping' | transloco }}</span>
+              <span>{{ subTotal >= 50 ? ('cart.free' | transloco) : (9.99 | appCurrency) }}</span>
             </div>
             <div class="summary-row">
-              <span>Tax (8%)</span>
-              <span>{{ subTotal * 0.08 | currency }}</span>
+              <span>{{ 'cart.tax' | transloco }}</span>
+              <span>{{ subTotal * 0.08 | appCurrency }}</span>
             </div>
             <mat-divider />
             <div class="summary-row total-row">
-              <span>Total</span>
-              <span>{{ (subTotal + (subTotal >= 50 ? 0 : 9.99) + subTotal * 0.08) | currency }}</span>
+              <span>{{ 'cart.total' | transloco }}</span>
+              <span>{{ (subTotal + (subTotal >= 50 ? 0 : 9.99) + subTotal * 0.08) | appCurrency }}</span>
             </div>
 
             @if (isAuthenticated) {
               <a mat-raised-button color="primary" routerLink="/checkout" class="checkout-btn">
-                Proceed to Checkout <mat-icon>arrow_forward</mat-icon>
+                {{ 'cart.proceedToCheckout' | transloco }} <mat-icon>arrow_forward</mat-icon>
               </a>
             } @else {
               <a mat-raised-button color="primary" routerLink="/auth/login" class="checkout-btn">
-                Sign in to Checkout <mat-icon>login</mat-icon>
+                {{ 'cart.signInToCheckout' | transloco }} <mat-icon>login</mat-icon>
               </a>
             }
 
             <a mat-button routerLink="/products" class="continue-btn">
-              <mat-icon>arrow_back</mat-icon> Continue Shopping
+              <mat-icon>arrow_back</mat-icon> {{ 'cart.continueShopping' | transloco }}
             </a>
           </div>
         </div>
@@ -147,7 +150,8 @@ export class CartComponent implements OnInit {
   constructor(
     public cartService: CartService,
     public authService: AuthService,
-    private snackBar: MatSnackBar
+    private snackBar: MatSnackBar,
+    private transloco: TranslocoService
   ) {}
 
   get isAuthenticated() { return this.authService.isAuthenticated(); }
@@ -211,7 +215,7 @@ export class CartComponent implements OnInit {
         next: () => {
           this.items = this.items.filter((i: any) => i.id !== item.id);
           this.subTotal = this.items.reduce((s: number, i: any) => s + i.lineTotal, 0);
-          this.snackBar.open('Item removed', '', { duration: 2000 });
+          this.snackBar.open(this.transloco.translate('cart.itemRemoved'), '', { duration: 2000 });
         }
       });
     } else {

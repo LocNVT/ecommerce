@@ -13,6 +13,7 @@ import { LoadingComponent } from '../../../shared/components/loading/loading.com
 import { Observable } from 'rxjs';
 import { CategoryService } from '../../../core/services/category.service';
 import { Category } from '../../../core/models/category.model';
+import { TranslocoModule, TranslocoService } from '@jsverse/transloco';
 
 @Component({
   selector: 'app-admin-categories',
@@ -20,39 +21,39 @@ import { Category } from '../../../core/models/category.model';
   imports: [
     CommonModule, ReactiveFormsModule, MatTableModule, MatButtonModule,
     MatIconModule, MatFormFieldModule, MatInputModule, MatSlideToggleModule,
-    MatSnackBarModule, MatTooltipModule, LoadingComponent
+    MatSnackBarModule, MatTooltipModule, LoadingComponent, TranslocoModule
   ],
   template: `
     <div class="admin-content">
       <div class="page-header">
-        <h1>Categories</h1>
+        <h1>{{ 'admin.categories.title' | transloco }}</h1>
         <button mat-raised-button color="primary" (click)="startAdd()">
-          <mat-icon>add</mat-icon> Add Category
+          <mat-icon>add</mat-icon> {{ 'admin.categories.addCategory' | transloco }}
         </button>
       </div>
 
       @if (showForm) {
         <div class="form-card">
-          <h3>{{ editingId ? 'Edit Category' : 'New Category' }}</h3>
+          <h3>{{ (editingId ? 'admin.categories.editCategory' : 'admin.categories.newCategory') | transloco }}</h3>
           <form [formGroup]="form" (ngSubmit)="save()" class="inline-form">
             <mat-form-field appearance="outline">
-              <mat-label>Name</mat-label>
+              <mat-label>{{ 'admin.common.name' | transloco }}</mat-label>
               <input matInput formControlName="name" />
-              <mat-error>Required</mat-error>
+              <mat-error>{{ 'admin.common.required' | transloco }}</mat-error>
             </mat-form-field>
             <mat-form-field appearance="outline">
-              <mat-label>Description</mat-label>
+              <mat-label>{{ 'admin.common.description' | transloco }}</mat-label>
               <input matInput formControlName="description" />
             </mat-form-field>
             <mat-form-field appearance="outline">
-              <mat-label>Image URL</mat-label>
+              <mat-label>{{ 'admin.categories.imageUrl' | transloco }}</mat-label>
               <input matInput formControlName="imageUrl" />
             </mat-form-field>
-            <mat-slide-toggle formControlName="isActive">Active</mat-slide-toggle>
+            <mat-slide-toggle formControlName="isActive">{{ 'admin.common.active' | transloco }}</mat-slide-toggle>
             <div class="form-actions">
-              <button mat-button type="button" (click)="cancelForm()">Cancel</button>
+              <button mat-button type="button" (click)="cancelForm()">{{ 'admin.common.cancel' | transloco }}</button>
               <button mat-raised-button color="primary" type="submit" [disabled]="form.invalid || saving">
-                {{ saving ? 'Saving...' : 'Save' }}
+                {{ (saving ? 'admin.common.saving' : 'admin.common.save') | transloco }}
               </button>
             </div>
           </form>
@@ -64,26 +65,26 @@ import { Category } from '../../../core/models/category.model';
       } @else {
         <table mat-table [dataSource]="categories" class="data-table">
           <ng-container matColumnDef="name">
-            <th mat-header-cell *matHeaderCellDef>Name</th>
+            <th mat-header-cell *matHeaderCellDef>{{ 'admin.common.name' | transloco }}</th>
             <td mat-cell *matCellDef="let c"><strong>{{ c.name }}</strong></td>
           </ng-container>
           <ng-container matColumnDef="description">
-            <th mat-header-cell *matHeaderCellDef>Description</th>
+            <th mat-header-cell *matHeaderCellDef>{{ 'admin.common.description' | transloco }}</th>
             <td mat-cell *matCellDef="let c">{{ c.description || '—' }}</td>
           </ng-container>
           <ng-container matColumnDef="products">
-            <th mat-header-cell *matHeaderCellDef>Products</th>
+            <th mat-header-cell *matHeaderCellDef>{{ 'admin.categories.products' | transloco }}</th>
             <td mat-cell *matCellDef="let c">{{ c.productCount || 0 }}</td>
           </ng-container>
           <ng-container matColumnDef="active">
-            <th mat-header-cell *matHeaderCellDef>Active</th>
+            <th mat-header-cell *matHeaderCellDef>{{ 'admin.common.active' | transloco }}</th>
             <td mat-cell *matCellDef="let c"><mat-icon [color]="c.isActive ? 'primary' : ''">{{ c.isActive ? 'check_circle' : 'cancel' }}</mat-icon></td>
           </ng-container>
           <ng-container matColumnDef="actions">
-            <th mat-header-cell *matHeaderCellDef>Actions</th>
+            <th mat-header-cell *matHeaderCellDef>{{ 'admin.common.actions' | transloco }}</th>
             <td mat-cell *matCellDef="let c">
-              <button mat-icon-button color="primary" matTooltip="Edit" (click)="startEdit(c)"><mat-icon>edit</mat-icon></button>
-              <button mat-icon-button color="warn" matTooltip="Delete" (click)="delete(c)"><mat-icon>delete</mat-icon></button>
+              <button mat-icon-button color="primary" [matTooltip]="'admin.common.edit' | transloco" (click)="startEdit(c)"><mat-icon>edit</mat-icon></button>
+              <button mat-icon-button color="warn" [matTooltip]="'admin.common.delete' | transloco" (click)="delete(c)"><mat-icon>delete</mat-icon></button>
             </td>
           </ng-container>
           <tr mat-header-row *matHeaderRowDef="columns"></tr>
@@ -110,7 +111,7 @@ export class AdminCategoriesComponent implements OnInit {
   form: FormGroup;
   columns = ['name', 'description', 'products', 'active', 'actions'];
 
-  constructor(private categoryService: CategoryService, private fb: FormBuilder, private snackBar: MatSnackBar) {
+  constructor(private categoryService: CategoryService, private fb: FormBuilder, private snackBar: MatSnackBar, private transloco: TranslocoService) {
     this.form = this.fb.group({
       name: ['', Validators.required],
       description: [''],
@@ -142,16 +143,16 @@ export class AdminCategoriesComponent implements OnInit {
     obs.subscribe({
       next: res => {
         this.saving = false;
-        if (res.success) { this.snackBar.open('Saved!', '', { duration: 2000 }); this.showForm = false; this.load(); }
+        if (res.success) { this.snackBar.open(this.transloco.translate('admin.common.saved'), '', { duration: 2000 }); this.showForm = false; this.load(); }
       },
-      error: () => { this.saving = false; this.snackBar.open('Error saving', '', { duration: 3000 }); }
+      error: () => { this.saving = false; this.snackBar.open(this.transloco.translate('admin.common.errorSaving'), '', { duration: 3000 }); }
     });
   }
 
   delete(c: Category): void {
-    if (!confirm(`Delete category "${c.name}"?`)) return;
+    if (!confirm(this.transloco.translate('admin.categories.confirmDelete', { name: c.name }))) return;
     this.categoryService.deleteCategory(c.id).subscribe({
-      next: res => { if (res.success) { this.snackBar.open('Deleted', '', { duration: 2000 }); this.load(); } }
+      next: res => { if (res.success) { this.snackBar.open(this.transloco.translate('admin.common.deleted'), '', { duration: 2000 }); this.load(); } }
     });
   }
 }

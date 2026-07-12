@@ -7,6 +7,8 @@ import { MatTableModule } from '@angular/material/table';
 import { LoadingComponent } from '../../../shared/components/loading/loading.component';
 import { HttpClient } from '@angular/common/http';
 import { environment } from '../../../../environments/environment';
+import { TranslocoModule, TranslocoService } from '@jsverse/transloco';
+import { AppCurrencyPipe } from '../../../shared/pipes/app-currency.pipe';
 
 interface DashboardStats {
   totalRevenue: number;
@@ -20,12 +22,12 @@ interface DashboardStats {
 @Component({
   selector: 'app-admin-dashboard',
   standalone: true,
-  imports: [CommonModule, RouterLink, MatIconModule, MatButtonModule, MatTableModule, LoadingComponent],
+  imports: [CommonModule, RouterLink, MatIconModule, MatButtonModule, MatTableModule, LoadingComponent, TranslocoModule, AppCurrencyPipe],
   template: `
     <div class="admin-content">
       <div class="page-header">
-        <h1>Dashboard</h1>
-        <p class="sub">Welcome to the admin panel</p>
+        <h1>{{ 'admin.dashboard.title' | transloco }}</h1>
+        <p class="sub">{{ 'admin.dashboard.welcome' | transloco }}</p>
       </div>
 
       @if (loading) {
@@ -36,29 +38,29 @@ interface DashboardStats {
           <div class="stat-card revenue">
             <div class="stat-icon"><mat-icon>attach_money</mat-icon></div>
             <div class="stat-info">
-              <p class="stat-value">{{ stats?.totalRevenue | currency }}</p>
-              <p class="stat-label">Total Revenue</p>
+              <p class="stat-value">{{ stats?.totalRevenue | appCurrency }}</p>
+              <p class="stat-label">{{ 'admin.dashboard.totalRevenue' | transloco }}</p>
             </div>
           </div>
           <div class="stat-card orders">
             <div class="stat-icon"><mat-icon>receipt_long</mat-icon></div>
             <div class="stat-info">
               <p class="stat-value">{{ stats?.totalOrders }}</p>
-              <p class="stat-label">Total Orders</p>
+              <p class="stat-label">{{ 'admin.dashboard.totalOrders' | transloco }}</p>
             </div>
           </div>
           <div class="stat-card products">
             <div class="stat-icon"><mat-icon>inventory_2</mat-icon></div>
             <div class="stat-info">
               <p class="stat-value">{{ stats?.totalProducts }}</p>
-              <p class="stat-label">Products</p>
+              <p class="stat-label">{{ 'admin.dashboard.products' | transloco }}</p>
             </div>
           </div>
           <div class="stat-card customers">
             <div class="stat-icon"><mat-icon>people</mat-icon></div>
             <div class="stat-info">
               <p class="stat-value">{{ stats?.totalCustomers }}</p>
-              <p class="stat-label">Customers</p>
+              <p class="stat-label">{{ 'admin.dashboard.customers' | transloco }}</p>
             </div>
           </div>
         </div>
@@ -66,16 +68,16 @@ interface DashboardStats {
         <!-- Quick Links -->
         <div class="quick-links">
           <a mat-raised-button color="primary" routerLink="/admin/products">
-            <mat-icon>inventory_2</mat-icon> Manage Products
+            <mat-icon>inventory_2</mat-icon> {{ 'admin.dashboard.manageProducts' | transloco }}
           </a>
           <a mat-raised-button routerLink="/admin/orders">
-            <mat-icon>receipt_long</mat-icon> View Orders
+            <mat-icon>receipt_long</mat-icon> {{ 'admin.dashboard.viewOrders' | transloco }}
           </a>
           <a mat-raised-button routerLink="/admin/categories">
-            <mat-icon>category</mat-icon> Categories
+            <mat-icon>category</mat-icon> {{ 'admin.dashboard.categories' | transloco }}
           </a>
           <a mat-raised-button routerLink="/admin/users">
-            <mat-icon>people</mat-icon> Customers
+            <mat-icon>people</mat-icon> {{ 'admin.dashboard.customers' | transloco }}
           </a>
         </div>
 
@@ -83,24 +85,24 @@ interface DashboardStats {
           <!-- Recent Orders -->
           <div class="dashboard-card">
             <div class="card-header">
-              <h3>Recent Orders</h3>
-              <a mat-button routerLink="/admin/orders">View All</a>
+              <h3>{{ 'admin.dashboard.recentOrders' | transloco }}</h3>
+              <a mat-button routerLink="/admin/orders">{{ 'admin.dashboard.viewAll' | transloco }}</a>
             </div>
             <table mat-table [dataSource]="stats?.recentOrders || []" class="w-full">
               <ng-container matColumnDef="orderNumber">
-                <th mat-header-cell *matHeaderCellDef>Order</th>
+                <th mat-header-cell *matHeaderCellDef>{{ 'admin.dashboard.order' | transloco }}</th>
                 <td mat-cell *matCellDef="let o">{{ o.orderNumber }}</td>
               </ng-container>
               <ng-container matColumnDef="customer">
-                <th mat-header-cell *matHeaderCellDef>Customer</th>
+                <th mat-header-cell *matHeaderCellDef>{{ 'admin.common.customer' | transloco }}</th>
                 <td mat-cell *matCellDef="let o">{{ o.customerName }}</td>
               </ng-container>
               <ng-container matColumnDef="total">
-                <th mat-header-cell *matHeaderCellDef>Total</th>
-                <td mat-cell *matCellDef="let o">{{ o.totalAmount | currency }}</td>
+                <th mat-header-cell *matHeaderCellDef>{{ 'admin.common.total' | transloco }}</th>
+                <td mat-cell *matCellDef="let o">{{ o.totalAmount | appCurrency }}</td>
               </ng-container>
               <ng-container matColumnDef="status">
-                <th mat-header-cell *matHeaderCellDef>Status</th>
+                <th mat-header-cell *matHeaderCellDef>{{ 'admin.common.status' | transloco }}</th>
                 <td mat-cell *matCellDef="let o">
                   <span class="status-badge status-{{o.status}}">{{ getStatusLabel(o.status) }}</span>
                 </td>
@@ -113,19 +115,19 @@ interface DashboardStats {
           <!-- Low Stock -->
           <div class="dashboard-card">
             <div class="card-header">
-              <h3>Low Stock Alert</h3>
-              <a mat-button routerLink="/admin/products">View Products</a>
+              <h3>{{ 'admin.dashboard.lowStockAlert' | transloco }}</h3>
+              <a mat-button routerLink="/admin/products">{{ 'admin.dashboard.viewProducts' | transloco }}</a>
             </div>
             @for (p of stats?.lowStockProducts || []; track p.id) {
               <div class="low-stock-item">
                 <span class="low-stock-name">{{ p.name }}</span>
                 <span class="low-stock-qty" [class.critical]="p.quantity < 5">
-                  {{ p.quantity }} left
+                  {{ 'admin.dashboard.left' | transloco: { count: p.quantity } }}
                 </span>
               </div>
             }
             @if ((stats?.lowStockProducts || []).length === 0) {
-              <p class="no-alerts">All products are well stocked!</p>
+              <p class="no-alerts">{{ 'admin.dashboard.wellStocked' | transloco }}</p>
             }
           </div>
         </div>
@@ -167,7 +169,7 @@ export class AdminDashboardComponent implements OnInit {
   stats: DashboardStats | null = null;
   loading = true;
 
-  constructor(private http: HttpClient) {}
+  constructor(private http: HttpClient, private transloco: TranslocoService) {}
 
   ngOnInit(): void {
     this.http.get<any>(`${environment.apiUrl}/dashboard`).subscribe({
@@ -177,7 +179,8 @@ export class AdminDashboardComponent implements OnInit {
   }
 
   getStatusLabel(status: number): string {
-    const labels: Record<number, string> = { 1: 'Pending', 2: 'Confirmed', 3: 'Processing', 4: 'Shipped', 5: 'Delivered', 6: 'Cancelled' };
-    return labels[status] || 'Unknown';
+    const keys: Record<number, string> = { 1: 'pending', 2: 'confirmed', 3: 'processing', 4: 'shipped', 5: 'delivered', 6: 'cancelled', 7: 'refunded' };
+    const key = keys[status];
+    return key ? this.transloco.translate('orderStatus.' + key) : this.transloco.translate('admin.common.unknown');
   }
 }

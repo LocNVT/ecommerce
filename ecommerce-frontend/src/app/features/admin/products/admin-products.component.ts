@@ -19,6 +19,8 @@ import { CategoryService } from '../../../core/services/category.service';
 import { BrandService } from '../../../core/services/brand.service';
 import { Product } from '../../../core/models/product.model';
 import { inject } from '@angular/core';
+import { TranslocoModule, TranslocoService } from '@jsverse/transloco';
+import { AppCurrencyPipe } from '../../../shared/pipes/app-currency.pipe';
 
 @Component({
   selector: 'app-admin-products',
@@ -27,20 +29,21 @@ import { inject } from '@angular/core';
     CommonModule, ReactiveFormsModule, MatTableModule, MatButtonModule,
     MatIconModule, MatFormFieldModule, MatInputModule, MatSelectModule,
     MatDialogModule, MatSnackBarModule, MatPaginatorModule,
-    MatSlideToggleModule, MatTooltipModule, LoadingComponent
+    MatSlideToggleModule, MatTooltipModule, LoadingComponent,
+    TranslocoModule, AppCurrencyPipe
   ],
   template: `
     <div class="admin-content">
       <div class="page-header">
-        <h1>Products</h1>
+        <h1>{{ 'admin.products.title' | transloco }}</h1>
         <button mat-raised-button color="primary" (click)="openDialog()">
-          <mat-icon>add</mat-icon> Add Product
+          <mat-icon>add</mat-icon> {{ 'admin.products.addProduct' | transloco }}
         </button>
       </div>
 
       <div class="search-bar">
         <mat-form-field appearance="outline">
-          <mat-label>Search products...</mat-label>
+          <mat-label>{{ 'admin.products.searchPlaceholder' | transloco }}</mat-label>
           <input matInput (input)="onSearch($event)" />
           <mat-icon matSuffix>search</mat-icon>
         </mat-form-field>
@@ -51,39 +54,39 @@ import { inject } from '@angular/core';
       } @else {
         <table mat-table [dataSource]="products" class="products-table">
           <ng-container matColumnDef="image">
-            <th mat-header-cell *matHeaderCellDef>Image</th>
+            <th mat-header-cell *matHeaderCellDef>{{ 'admin.products.image' | transloco }}</th>
             <td mat-cell *matCellDef="let p">
               <img [src]="p.mainImageUrl || 'https://via.placeholder.com/48'" class="product-thumb" />
             </td>
           </ng-container>
           <ng-container matColumnDef="name">
-            <th mat-header-cell *matHeaderCellDef>Name</th>
+            <th mat-header-cell *matHeaderCellDef>{{ 'admin.common.name' | transloco }}</th>
             <td mat-cell *matCellDef="let p"><span class="product-name">{{ p.name }}</span><br><small>{{ p.sku }}</small></td>
           </ng-container>
           <ng-container matColumnDef="category">
-            <th mat-header-cell *matHeaderCellDef>Category</th>
+            <th mat-header-cell *matHeaderCellDef>{{ 'admin.products.category' | transloco }}</th>
             <td mat-cell *matCellDef="let p">{{ p.categoryName }}</td>
           </ng-container>
           <ng-container matColumnDef="price">
-            <th mat-header-cell *matHeaderCellDef>Price</th>
+            <th mat-header-cell *matHeaderCellDef>{{ 'admin.products.price' | transloco }}</th>
             <td mat-cell *matCellDef="let p">
-              {{ p.price | currency }}
-              @if (p.discountPrice) { <br><small class="discount-price">{{ p.discountPrice | currency }}</small> }
+              {{ p.price | appCurrency }}
+              @if (p.discountPrice) { <br><small class="discount-price">{{ p.discountPrice | appCurrency }}</small> }
             </td>
           </ng-container>
           <ng-container matColumnDef="stock">
-            <th mat-header-cell *matHeaderCellDef>Stock</th>
+            <th mat-header-cell *matHeaderCellDef>{{ 'admin.products.stock' | transloco }}</th>
             <td mat-cell *matCellDef="let p" [class.low-stock]="p.stockQuantity < 10">{{ p.stockQuantity }}</td>
           </ng-container>
           <ng-container matColumnDef="featured">
-            <th mat-header-cell *matHeaderCellDef>Featured</th>
+            <th mat-header-cell *matHeaderCellDef>{{ 'admin.products.featured' | transloco }}</th>
             <td mat-cell *matCellDef="let p"><mat-icon [color]="p.isFeatured ? 'primary' : ''">{{ p.isFeatured ? 'star' : 'star_border' }}</mat-icon></td>
           </ng-container>
           <ng-container matColumnDef="actions">
-            <th mat-header-cell *matHeaderCellDef>Actions</th>
+            <th mat-header-cell *matHeaderCellDef>{{ 'admin.common.actions' | transloco }}</th>
             <td mat-cell *matCellDef="let p">
-              <button mat-icon-button color="primary" matTooltip="Edit" (click)="openDialog(p)"><mat-icon>edit</mat-icon></button>
-              <button mat-icon-button color="warn" matTooltip="Delete" (click)="deleteProduct(p)"><mat-icon>delete</mat-icon></button>
+              <button mat-icon-button color="primary" [matTooltip]="'admin.common.edit' | transloco" (click)="openDialog(p)"><mat-icon>edit</mat-icon></button>
+              <button mat-icon-button color="warn" [matTooltip]="'admin.common.delete' | transloco" (click)="deleteProduct(p)"><mat-icon>delete</mat-icon></button>
             </td>
           </ng-container>
           <tr mat-header-row *matHeaderRowDef="columns"></tr>
@@ -119,7 +122,8 @@ export class AdminProductsComponent implements OnInit {
   constructor(
     private productService: ProductService,
     private dialog: MatDialog,
-    private snackBar: MatSnackBar
+    private snackBar: MatSnackBar,
+    private transloco: TranslocoService
   ) {}
 
   ngOnInit(): void { this.load(); }
@@ -149,9 +153,9 @@ export class AdminProductsComponent implements OnInit {
   }
 
   deleteProduct(p: Product): void {
-    if (!confirm(`Delete "${p.name}"?`)) return;
+    if (!confirm(this.transloco.translate('admin.products.confirmDelete', { name: p.name }))) return;
     this.productService.deleteProduct(p.id).subscribe({
-      next: res => { if (res.success) { this.snackBar.open('Product deleted', '', { duration: 2000 }); this.load(); } }
+      next: res => { if (res.success) { this.snackBar.open(this.transloco.translate('admin.products.productDeleted'), '', { duration: 2000 }); this.load(); } }
     });
   }
 }
@@ -162,38 +166,38 @@ export class AdminProductsComponent implements OnInit {
   imports: [
     CommonModule, ReactiveFormsModule, MatFormFieldModule, MatInputModule,
     MatSelectModule, MatButtonModule, MatIconModule, MatSlideToggleModule,
-    MatDialogModule
+    MatDialogModule, TranslocoModule
   ],
   template: `
-    <h2 mat-dialog-title>{{ data.product ? 'Edit Product' : 'Add Product' }}</h2>
+    <h2 mat-dialog-title>{{ (data.product ? 'admin.products.editProduct' : 'admin.products.addProduct') | transloco }}</h2>
     <mat-dialog-content>
       <form [formGroup]="form" class="dialog-form">
-        <mat-form-field appearance="outline"><mat-label>Name</mat-label><input matInput formControlName="name" /><mat-error>Required</mat-error></mat-form-field>
-        <mat-form-field appearance="outline"><mat-label>SKU</mat-label><input matInput formControlName="sku" /><mat-error>Required</mat-error></mat-form-field>
+        <mat-form-field appearance="outline"><mat-label>{{ 'admin.common.name' | transloco }}</mat-label><input matInput formControlName="name" /><mat-error>{{ 'admin.common.required' | transloco }}</mat-error></mat-form-field>
+        <mat-form-field appearance="outline"><mat-label>{{ 'admin.products.sku' | transloco }}</mat-label><input matInput formControlName="sku" /><mat-error>{{ 'admin.common.required' | transloco }}</mat-error></mat-form-field>
         <div class="two-col">
-          <mat-form-field appearance="outline"><mat-label>Category</mat-label>
+          <mat-form-field appearance="outline"><mat-label>{{ 'admin.products.category' | transloco }}</mat-label>
             <mat-select formControlName="categoryId">
               @for (c of categories; track c.id) { <mat-option [value]="c.id">{{ c.name }}</mat-option> }
             </mat-select></mat-form-field>
-          <mat-form-field appearance="outline"><mat-label>Brand</mat-label>
+          <mat-form-field appearance="outline"><mat-label>{{ 'admin.products.brand' | transloco }}</mat-label>
             <mat-select formControlName="brandId">
               @for (b of brands; track b.id) { <mat-option [value]="b.id">{{ b.name }}</mat-option> }
             </mat-select></mat-form-field>
         </div>
         <div class="two-col">
-          <mat-form-field appearance="outline"><mat-label>Price</mat-label><input matInput type="number" formControlName="price" /><mat-error>Required</mat-error></mat-form-field>
-          <mat-form-field appearance="outline"><mat-label>Discount Price</mat-label><input matInput type="number" formControlName="discountPrice" /></mat-form-field>
+          <mat-form-field appearance="outline"><mat-label>{{ 'admin.products.price' | transloco }}</mat-label><input matInput type="number" formControlName="price" /><mat-error>{{ 'admin.common.required' | transloco }}</mat-error></mat-form-field>
+          <mat-form-field appearance="outline"><mat-label>{{ 'admin.products.discountPrice' | transloco }}</mat-label><input matInput type="number" formControlName="discountPrice" /></mat-form-field>
         </div>
-        <mat-form-field appearance="outline"><mat-label>Description</mat-label><textarea matInput formControlName="description" rows="3"></textarea></mat-form-field>
-        <mat-form-field appearance="outline"><mat-label>Main Image URL</mat-label><input matInput formControlName="mainImageUrl" /></mat-form-field>
-        <mat-form-field appearance="outline"><mat-label>Initial Stock Quantity</mat-label><input matInput type="number" formControlName="stockQuantity" /></mat-form-field>
-        <mat-slide-toggle formControlName="isFeatured">Featured Product</mat-slide-toggle>
+        <mat-form-field appearance="outline"><mat-label>{{ 'admin.common.description' | transloco }}</mat-label><textarea matInput formControlName="description" rows="3"></textarea></mat-form-field>
+        <mat-form-field appearance="outline"><mat-label>{{ 'admin.products.mainImageUrl' | transloco }}</mat-label><input matInput formControlName="mainImageUrl" /></mat-form-field>
+        <mat-form-field appearance="outline"><mat-label>{{ 'admin.products.initialStock' | transloco }}</mat-label><input matInput type="number" formControlName="stockQuantity" /></mat-form-field>
+        <mat-slide-toggle formControlName="isFeatured">{{ 'admin.products.featuredProduct' | transloco }}</mat-slide-toggle>
       </form>
     </mat-dialog-content>
     <mat-dialog-actions align="end">
-      <button mat-button mat-dialog-close>Cancel</button>
+      <button mat-button mat-dialog-close>{{ 'admin.common.cancel' | transloco }}</button>
       <button mat-raised-button color="primary" [disabled]="form.invalid || saving" (click)="save()">
-        {{ saving ? 'Saving...' : 'Save' }}
+        {{ (saving ? 'admin.common.saving' : 'admin.common.save') | transloco }}
       </button>
     </mat-dialog-actions>
   `,
@@ -211,6 +215,7 @@ export class ProductDialogComponent implements OnInit {
   private categoryService = inject(CategoryService);
   private brandService = inject(BrandService);
   private snackBar = inject(MatSnackBar);
+  private transloco = inject(TranslocoService);
 
   constructor() {
     const p = this.data.product;
@@ -243,9 +248,9 @@ export class ProductDialogComponent implements OnInit {
     obs.subscribe({
       next: (res: any) => {
         this.saving = false;
-        if (res.success) { this.snackBar.open('Saved!', '', { duration: 2000 }); this.dialogRef.close(true); }
+        if (res.success) { this.snackBar.open(this.transloco.translate('admin.common.saved'), '', { duration: 2000 }); this.dialogRef.close(true); }
       },
-      error: (err: any) => { this.saving = false; this.snackBar.open(err.error?.message || 'Error', '', { duration: 3000 }); }
+      error: (err: any) => { this.saving = false; this.snackBar.open(err.error?.message || this.transloco.translate('admin.common.error'), '', { duration: 3000 }); }
     });
   }
 }

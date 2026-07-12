@@ -13,6 +13,7 @@ import { LoadingComponent } from '../../../shared/components/loading/loading.com
 import { Observable } from 'rxjs';
 import { BrandService } from '../../../core/services/brand.service';
 import { Brand } from '../../../core/models/category.model';
+import { TranslocoModule, TranslocoService } from '@jsverse/transloco';
 
 @Component({
   selector: 'app-admin-brands',
@@ -20,39 +21,39 @@ import { Brand } from '../../../core/models/category.model';
   imports: [
     CommonModule, ReactiveFormsModule, MatTableModule, MatButtonModule,
     MatIconModule, MatFormFieldModule, MatInputModule, MatSlideToggleModule,
-    MatSnackBarModule, MatTooltipModule, LoadingComponent
+    MatSnackBarModule, MatTooltipModule, LoadingComponent, TranslocoModule
   ],
   template: `
     <div class="admin-content">
       <div class="page-header">
-        <h1>Brands</h1>
+        <h1>{{ 'admin.brands.title' | transloco }}</h1>
         <button mat-raised-button color="primary" (click)="startAdd()">
-          <mat-icon>add</mat-icon> Add Brand
+          <mat-icon>add</mat-icon> {{ 'admin.brands.addBrand' | transloco }}
         </button>
       </div>
 
       @if (showForm) {
         <div class="form-card">
-          <h3>{{ editingId ? 'Edit Brand' : 'New Brand' }}</h3>
+          <h3>{{ (editingId ? 'admin.brands.editBrand' : 'admin.brands.newBrand') | transloco }}</h3>
           <form [formGroup]="form" (ngSubmit)="save()" class="inline-form">
             <mat-form-field appearance="outline">
-              <mat-label>Name</mat-label>
+              <mat-label>{{ 'admin.common.name' | transloco }}</mat-label>
               <input matInput formControlName="name" />
-              <mat-error>Required</mat-error>
+              <mat-error>{{ 'admin.common.required' | transloco }}</mat-error>
             </mat-form-field>
             <mat-form-field appearance="outline">
-              <mat-label>Description</mat-label>
+              <mat-label>{{ 'admin.common.description' | transloco }}</mat-label>
               <input matInput formControlName="description" />
             </mat-form-field>
             <mat-form-field appearance="outline">
-              <mat-label>Logo URL</mat-label>
+              <mat-label>{{ 'admin.brands.logoUrl' | transloco }}</mat-label>
               <input matInput formControlName="logoUrl" />
             </mat-form-field>
-            <mat-slide-toggle formControlName="isActive">Active</mat-slide-toggle>
+            <mat-slide-toggle formControlName="isActive">{{ 'admin.common.active' | transloco }}</mat-slide-toggle>
             <div class="form-actions">
-              <button mat-button type="button" (click)="cancelForm()">Cancel</button>
+              <button mat-button type="button" (click)="cancelForm()">{{ 'admin.common.cancel' | transloco }}</button>
               <button mat-raised-button color="primary" type="submit" [disabled]="form.invalid || saving">
-                {{ saving ? 'Saving...' : 'Save' }}
+                {{ (saving ? 'admin.common.saving' : 'admin.common.save') | transloco }}
               </button>
             </div>
           </form>
@@ -64,7 +65,7 @@ import { Brand } from '../../../core/models/category.model';
       } @else {
         <table mat-table [dataSource]="brands" class="data-table">
           <ng-container matColumnDef="logo">
-            <th mat-header-cell *matHeaderCellDef>Logo</th>
+            <th mat-header-cell *matHeaderCellDef>{{ 'admin.brands.logo' | transloco }}</th>
             <td mat-cell *matCellDef="let b">
               @if (b.logoUrl) {
                 <img [src]="b.logoUrl" class="brand-logo" [alt]="b.name" />
@@ -74,22 +75,22 @@ import { Brand } from '../../../core/models/category.model';
             </td>
           </ng-container>
           <ng-container matColumnDef="name">
-            <th mat-header-cell *matHeaderCellDef>Name</th>
+            <th mat-header-cell *matHeaderCellDef>{{ 'admin.common.name' | transloco }}</th>
             <td mat-cell *matCellDef="let b"><strong>{{ b.name }}</strong></td>
           </ng-container>
           <ng-container matColumnDef="description">
-            <th mat-header-cell *matHeaderCellDef>Description</th>
+            <th mat-header-cell *matHeaderCellDef>{{ 'admin.common.description' | transloco }}</th>
             <td mat-cell *matCellDef="let b">{{ b.description || '—' }}</td>
           </ng-container>
           <ng-container matColumnDef="active">
-            <th mat-header-cell *matHeaderCellDef>Active</th>
+            <th mat-header-cell *matHeaderCellDef>{{ 'admin.common.active' | transloco }}</th>
             <td mat-cell *matCellDef="let b"><mat-icon [color]="b.isActive ? 'primary' : ''">{{ b.isActive ? 'check_circle' : 'cancel' }}</mat-icon></td>
           </ng-container>
           <ng-container matColumnDef="actions">
-            <th mat-header-cell *matHeaderCellDef>Actions</th>
+            <th mat-header-cell *matHeaderCellDef>{{ 'admin.common.actions' | transloco }}</th>
             <td mat-cell *matCellDef="let b">
-              <button mat-icon-button color="primary" matTooltip="Edit" (click)="startEdit(b)"><mat-icon>edit</mat-icon></button>
-              <button mat-icon-button color="warn" matTooltip="Delete" (click)="delete(b)"><mat-icon>delete</mat-icon></button>
+              <button mat-icon-button color="primary" [matTooltip]="'admin.common.edit' | transloco" (click)="startEdit(b)"><mat-icon>edit</mat-icon></button>
+              <button mat-icon-button color="warn" [matTooltip]="'admin.common.delete' | transloco" (click)="delete(b)"><mat-icon>delete</mat-icon></button>
             </td>
           </ng-container>
           <tr mat-header-row *matHeaderRowDef="columns"></tr>
@@ -117,7 +118,7 @@ export class AdminBrandsComponent implements OnInit {
   form: FormGroup;
   columns = ['logo', 'name', 'description', 'active', 'actions'];
 
-  constructor(private brandService: BrandService, private fb: FormBuilder, private snackBar: MatSnackBar) {
+  constructor(private brandService: BrandService, private fb: FormBuilder, private snackBar: MatSnackBar, private transloco: TranslocoService) {
     this.form = this.fb.group({
       name: ['', Validators.required],
       description: [''],
@@ -149,16 +150,16 @@ export class AdminBrandsComponent implements OnInit {
     obs.subscribe({
       next: res => {
         this.saving = false;
-        if (res.success) { this.snackBar.open('Saved!', '', { duration: 2000 }); this.showForm = false; this.load(); }
+        if (res.success) { this.snackBar.open(this.transloco.translate('admin.common.saved'), '', { duration: 2000 }); this.showForm = false; this.load(); }
       },
-      error: () => { this.saving = false; this.snackBar.open('Error saving', '', { duration: 3000 }); }
+      error: () => { this.saving = false; this.snackBar.open(this.transloco.translate('admin.common.errorSaving'), '', { duration: 3000 }); }
     });
   }
 
   delete(b: Brand): void {
-    if (!confirm(`Delete brand "${b.name}"?`)) return;
+    if (!confirm(this.transloco.translate('admin.brands.confirmDelete', { name: b.name }))) return;
     this.brandService.deleteBrand(b.id).subscribe({
-      next: res => { if (res.success) { this.snackBar.open('Deleted', '', { duration: 2000 }); this.load(); } }
+      next: res => { if (res.success) { this.snackBar.open(this.transloco.translate('admin.common.deleted'), '', { duration: 2000 }); this.load(); } }
     });
   }
 }

@@ -8,6 +8,7 @@ import { MatButtonModule } from '@angular/material/button';
 import { MatIconModule } from '@angular/material/icon';
 import { MatProgressSpinnerModule } from '@angular/material/progress-spinner';
 import { MatSnackBar, MatSnackBarModule } from '@angular/material/snack-bar';
+import { TranslocoModule, TranslocoService } from '@jsverse/transloco';
 import { AuthService } from '../../../core/services/auth.service';
 
 @Component({
@@ -16,39 +17,39 @@ import { AuthService } from '../../../core/services/auth.service';
   imports: [
     CommonModule, ReactiveFormsModule, RouterLink,
     MatFormFieldModule, MatInputModule, MatButtonModule,
-    MatIconModule, MatProgressSpinnerModule, MatSnackBarModule
+    MatIconModule, MatProgressSpinnerModule, MatSnackBarModule, TranslocoModule
   ],
   template: `
     <div class="form-container">
       <div class="auth-header">
         <mat-icon class="auth-icon">lock</mat-icon>
-        <h1>Welcome Back</h1>
-        <p>Sign in to your account</p>
+        <h1>{{ 'auth.login.title' | transloco }}</h1>
+        <p>{{ 'auth.login.subtitle' | transloco }}</p>
       </div>
 
       <form [formGroup]="form" (ngSubmit)="onSubmit()">
         <mat-form-field appearance="outline">
-          <mat-label>Email</mat-label>
-          <input matInput type="email" formControlName="email" placeholder="you@example.com" />
+          <mat-label>{{ 'auth.email' | transloco }}</mat-label>
+          <input matInput type="email" formControlName="email" [placeholder]="'auth.emailPlaceholder' | transloco" />
           <mat-icon matSuffix>email</mat-icon>
           @if (form.get('email')?.hasError('required') && form.get('email')?.touched) {
-            <mat-error>Email is required</mat-error>
+            <mat-error>{{ 'auth.errors.emailRequired' | transloco }}</mat-error>
           }
         </mat-form-field>
 
         <mat-form-field appearance="outline">
-          <mat-label>Password</mat-label>
+          <mat-label>{{ 'auth.password' | transloco }}</mat-label>
           <input matInput [type]="showPassword ? 'text' : 'password'" formControlName="password" />
           <button mat-icon-button matSuffix type="button" (click)="showPassword = !showPassword">
             <mat-icon>{{ showPassword ? 'visibility_off' : 'visibility' }}</mat-icon>
           </button>
           @if (form.get('password')?.hasError('required') && form.get('password')?.touched) {
-            <mat-error>Password is required</mat-error>
+            <mat-error>{{ 'auth.errors.passwordRequired' | transloco }}</mat-error>
           }
         </mat-form-field>
 
         <div class="forgot-link">
-          <a routerLink="/auth/forgot-password">Forgot password?</a>
+          <a routerLink="/auth/forgot-password">{{ 'auth.login.forgotPassword' | transloco }}</a>
         </div>
 
         @if (error) {
@@ -56,12 +57,12 @@ import { AuthService } from '../../../core/services/auth.service';
         }
 
         <button mat-raised-button color="primary" type="submit" [disabled]="loading" class="submit-btn">
-          @if (loading) { <mat-spinner diameter="20" /> } @else { Sign In }
+          @if (loading) { <mat-spinner diameter="20" /> } @else { {{ 'auth.login.submit' | transloco }} }
         </button>
       </form>
 
       <p class="auth-switch">
-        Don't have an account? <a routerLink="/auth/register">Create one</a>
+        {{ 'auth.login.noAccount' | transloco }} <a routerLink="/auth/register">{{ 'auth.login.createOne' | transloco }}</a>
       </p>
     </div>
   `,
@@ -88,7 +89,8 @@ export class LoginComponent {
     private fb: FormBuilder,
     private authService: AuthService,
     private router: Router,
-    private snackBar: MatSnackBar
+    private snackBar: MatSnackBar,
+    private transloco: TranslocoService
   ) {
     this.form = this.fb.group({
       email: ['', [Validators.required, Validators.email]],
@@ -105,13 +107,13 @@ export class LoginComponent {
       next: res => {
         this.loading = false;
         if (res.success) {
-          this.snackBar.open('Login successful!', '', { duration: 2000, panelClass: 'snack-success' });
+          this.snackBar.open(this.transloco.translate('auth.login.loginSuccess'), '', { duration: 2000, panelClass: 'snack-success' });
           this.router.navigate([this.authService.isAdmin() ? '/admin' : '/']);
         }
       },
       error: err => {
         this.loading = false;
-        this.error = err.error?.message || 'Login failed. Please try again.';
+        this.error = err.error?.message || this.transloco.translate('auth.login.loginFailed');
       }
     });
   }

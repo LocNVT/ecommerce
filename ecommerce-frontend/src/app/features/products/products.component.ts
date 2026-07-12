@@ -13,6 +13,7 @@ import { MatCheckboxModule } from '@angular/material/checkbox';
 import { MatSliderModule } from '@angular/material/slider';
 import { MatSnackBar, MatSnackBarModule } from '@angular/material/snack-bar';
 import { MatChipsModule } from '@angular/material/chips';
+import { TranslocoModule, TranslocoService } from '@jsverse/transloco';
 import { debounceTime, distinctUntilChanged, Subject, takeUntil } from 'rxjs';
 import { ProductCardComponent } from '../../shared/components/product-card/product-card.component';
 import { LoadingComponent } from '../../shared/components/loading/loading.component';
@@ -33,26 +34,26 @@ import { PagedResult } from '../../core/models/api-response.model';
     MatFormFieldModule, MatInputModule, MatSelectModule,
     MatButtonModule, MatIconModule, MatPaginatorModule,
     MatSidenavModule, MatCheckboxModule, MatSliderModule,
-    MatSnackBarModule, MatChipsModule,
+    MatSnackBarModule, MatChipsModule, TranslocoModule,
     ProductCardComponent, LoadingComponent
   ],
   template: `
     <div class="container" style="padding-top: 32px;">
       <div class="page-header">
-        <h1>Products</h1>
-        <p class="result-count" *ngIf="!loading">{{ pagedResult?.totalCount || 0 }} products found</p>
+        <h1>{{ 'products.title' | transloco }}</h1>
+        <p class="result-count" *ngIf="!loading">{{ 'products.found' | transloco:{ count: pagedResult?.totalCount || 0 } }}</p>
       </div>
 
       <div class="products-layout">
         <!-- Sidebar Filters -->
         <aside class="filters-panel">
-          <h3>Filters</h3>
+          <h3>{{ 'products.filters' | transloco }}</h3>
 
           <div class="filter-group">
-            <label>Category</label>
+            <label>{{ 'products.category' | transloco }}</label>
             <mat-form-field appearance="outline" class="full-width">
-              <mat-select [formControl]="categoryControl" placeholder="All Categories">
-                <mat-option [value]="null">All Categories</mat-option>
+              <mat-select [formControl]="categoryControl" [placeholder]="'products.allCategories' | transloco">
+                <mat-option [value]="null">{{ 'products.allCategories' | transloco }}</mat-option>
                 @for (cat of categories; track cat.id) {
                   <mat-option [value]="cat.id">{{ cat.name }}</mat-option>
                 }
@@ -61,10 +62,10 @@ import { PagedResult } from '../../core/models/api-response.model';
           </div>
 
           <div class="filter-group">
-            <label>Brand</label>
+            <label>{{ 'products.brand' | transloco }}</label>
             <mat-form-field appearance="outline" class="full-width">
-              <mat-select [formControl]="brandControl" placeholder="All Brands">
-                <mat-option [value]="null">All Brands</mat-option>
+              <mat-select [formControl]="brandControl" [placeholder]="'products.allBrands' | transloco">
+                <mat-option [value]="null">{{ 'products.allBrands' | transloco }}</mat-option>
                 @for (brand of brands; track brand.id) {
                   <mat-option [value]="brand.id">{{ brand.name }}</mat-option>
                 }
@@ -73,22 +74,22 @@ import { PagedResult } from '../../core/models/api-response.model';
           </div>
 
           <div class="filter-group">
-            <label>Price Range</label>
+            <label>{{ 'products.priceRange' | transloco }}</label>
             <div class="price-inputs">
               <mat-form-field appearance="outline">
-                <mat-label>Min</mat-label>
+                <mat-label>{{ 'products.min' | transloco }}</mat-label>
                 <input matInput type="number" [formControl]="minPriceControl" />
               </mat-form-field>
               <span>-</span>
               <mat-form-field appearance="outline">
-                <mat-label>Max</mat-label>
+                <mat-label>{{ 'products.max' | transloco }}</mat-label>
                 <input matInput type="number" [formControl]="maxPriceControl" />
               </mat-form-field>
             </div>
           </div>
 
           <button mat-stroked-button (click)="resetFilters()" class="full-width">
-            <mat-icon>clear</mat-icon> Reset Filters
+            <mat-icon>clear</mat-icon> {{ 'products.resetFilters' | transloco }}
           </button>
         </aside>
 
@@ -97,19 +98,19 @@ import { PagedResult } from '../../core/models/api-response.model';
           <!-- Search & Sort Bar -->
           <div class="search-sort-bar">
             <mat-form-field appearance="outline" class="search-field">
-              <mat-label>Search products</mat-label>
-              <input matInput [formControl]="searchControl" placeholder="iPhone, Nike..." />
+              <mat-label>{{ 'products.searchLabel' | transloco }}</mat-label>
+              <input matInput [formControl]="searchControl" [placeholder]="'products.searchPlaceholder' | transloco" />
               <mat-icon matSuffix>search</mat-icon>
             </mat-form-field>
 
             <mat-form-field appearance="outline" class="sort-field">
-              <mat-label>Sort by</mat-label>
+              <mat-label>{{ 'products.sortBy' | transloco }}</mat-label>
               <mat-select [formControl]="sortControl">
-                <mat-option value="createdAt_desc">Newest</mat-option>
-                <mat-option value="price_asc">Price: Low to High</mat-option>
-                <mat-option value="price_desc">Price: High to Low</mat-option>
-                <mat-option value="rating_desc">Top Rated</mat-option>
-                <mat-option value="name_asc">Name A-Z</mat-option>
+                <mat-option value="createdAt_desc">{{ 'products.sortNewest' | transloco }}</mat-option>
+                <mat-option value="price_asc">{{ 'products.sortPriceAsc' | transloco }}</mat-option>
+                <mat-option value="price_desc">{{ 'products.sortPriceDesc' | transloco }}</mat-option>
+                <mat-option value="rating_desc">{{ 'products.sortTopRated' | transloco }}</mat-option>
+                <mat-option value="name_asc">{{ 'products.sortNameAsc' | transloco }}</mat-option>
               </mat-select>
             </mat-form-field>
           </div>
@@ -119,9 +120,9 @@ import { PagedResult } from '../../core/models/api-response.model';
           } @else if (products.length === 0) {
             <div class="empty-state">
               <mat-icon>search_off</mat-icon>
-              <h3>No products found</h3>
-              <p>Try adjusting your search or filters</p>
-              <button mat-raised-button color="primary" (click)="resetFilters()">Clear Filters</button>
+              <h3>{{ 'products.emptyTitle' | transloco }}</h3>
+              <p>{{ 'products.emptyDesc' | transloco }}</p>
+              <button mat-raised-button color="primary" (click)="resetFilters()">{{ 'products.clearFilters' | transloco }}</button>
             </div>
           } @else {
             <div class="product-grid">
@@ -183,7 +184,8 @@ export class ProductsComponent implements OnInit, OnDestroy {
     private authService: AuthService,
     private route: ActivatedRoute,
     private router: Router,
-    private snackBar: MatSnackBar
+    private snackBar: MatSnackBar,
+    private transloco: TranslocoService
   ) {}
 
   ngOnInit(): void {
@@ -251,12 +253,12 @@ export class ProductsComponent implements OnInit, OnDestroy {
   onAddToCart(product: Product): void {
     if (!this.authService.isAuthenticated()) {
       this.cartService.addToLocalCart({ productId: product.id, productName: product.name, productSku: product.sku, productImageUrl: product.mainImageUrl, unitPrice: product.price, discountPrice: product.discountPrice, quantity: 1 });
-      this.snackBar.open('Added to cart!', '', { duration: 2000 });
+      this.snackBar.open(this.transloco.translate('common.addedToCart'), '', { duration: 2000 });
       return;
     }
     this.cartService.addItem(product.id, 1).subscribe({
-      next: () => this.snackBar.open('Added to cart!', '', { duration: 2000, panelClass: 'snack-success' }),
-      error: err => this.snackBar.open(err.error?.message || 'Error', '', { duration: 3000, panelClass: 'snack-error' })
+      next: () => this.snackBar.open(this.transloco.translate('common.addedToCart'), '', { duration: 2000, panelClass: 'snack-success' }),
+      error: err => this.snackBar.open(err.error?.message || this.transloco.translate('common.error'), '', { duration: 3000, panelClass: 'snack-error' })
     });
   }
 }

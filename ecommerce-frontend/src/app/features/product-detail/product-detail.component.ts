@@ -8,7 +8,9 @@ import { MatTabsModule } from '@angular/material/tabs';
 import { MatSnackBar, MatSnackBarModule } from '@angular/material/snack-bar';
 import { MatInputModule } from '@angular/material/input';
 import { MatFormFieldModule } from '@angular/material/form-field';
+import { TranslocoModule, TranslocoService } from '@jsverse/transloco';
 import { LoadingComponent } from '../../shared/components/loading/loading.component';
+import { AppCurrencyPipe } from '../../shared/pipes/app-currency.pipe';
 import { ProductService } from '../../core/services/product.service';
 import { CartService } from '../../core/services/cart.service';
 import { AuthService } from '../../core/services/auth.service';
@@ -21,7 +23,7 @@ import { Product } from '../../core/models/product.model';
     CommonModule, RouterLink, ReactiveFormsModule,
     MatButtonModule, MatIconModule, MatTabsModule,
     MatSnackBarModule, MatInputModule, MatFormFieldModule,
-    LoadingComponent
+    LoadingComponent, TranslocoModule, AppCurrencyPipe
   ],
   template: `
     <div class="container" style="padding: 32px 24px;">
@@ -29,8 +31,8 @@ import { Product } from '../../core/models/product.model';
         <app-loading minHeight="500px" />
       } @else if (product) {
         <nav class="breadcrumb">
-          <a routerLink="/">Home</a> /
-          <a routerLink="/products">Products</a> /
+          <a routerLink="/">{{ 'productDetail.breadcrumbHome' | transloco }}</a> /
+          <a routerLink="/products">{{ 'productDetail.breadcrumbProducts' | transloco }}</a> /
           <span>{{ product.name }}</span>
         </nav>
 
@@ -56,34 +58,34 @@ import { Product } from '../../core/models/product.model';
           <div class="info-panel">
             <p class="brand-label">{{ product.brandName }}</p>
             <h1 class="product-title">{{ product.name }}</h1>
-            <p class="sku">SKU: {{ product.sku }}</p>
+            <p class="sku">{{ 'productDetail.sku' | transloco }}: {{ product.sku }}</p>
 
             <div class="rating-row">
               @for (star of [1,2,3,4,5]; track $index) {
                 <mat-icon class="star" [class.filled]="$index < product.averageRating">star</mat-icon>
               }
-              <span class="reviews">({{ product.reviewCount }} reviews)</span>
+              <span class="reviews">({{ product.reviewCount }} {{ 'productDetail.reviews' | transloco }})</span>
             </div>
 
             <div class="price-block">
               @if (product.discountPrice) {
-                <span class="price-current">{{ product.discountPrice | currency }}</span>
-                <span class="price-was">{{ product.price | currency }}</span>
+                <span class="price-current">{{ product.discountPrice | appCurrency }}</span>
+                <span class="price-was">{{ product.price | appCurrency }}</span>
                 <span class="discount-pct">
-                  {{ ((1 - product.discountPrice / product.price) * 100) | number:'1.0-0' }}% OFF
+                  {{ ((1 - product.discountPrice / product.price) * 100) | number:'1.0-0' }}% {{ 'productDetail.off' | transloco }}
                 </span>
               } @else {
-                <span class="price-current">{{ product.price | currency }}</span>
+                <span class="price-current">{{ product.price | appCurrency }}</span>
               }
             </div>
 
             <div class="stock-info" [class.low]="product.stockQuantity > 0 && product.stockQuantity < 10">
               @if (product.stockQuantity > 0) {
                 <mat-icon>check_circle</mat-icon>
-                <span>{{ product.stockQuantity > 10 ? 'In Stock' : 'Only ' + product.stockQuantity + ' left!' }}</span>
+                <span>{{ product.stockQuantity > 10 ? ('productDetail.inStock' | transloco) : ('productDetail.onlyLeft' | transloco: { count: product.stockQuantity }) }}</span>
               } @else {
                 <mat-icon color="warn">cancel</mat-icon>
-                <span class="out-of-stock-text">Out of Stock</span>
+                <span class="out-of-stock-text">{{ 'productDetail.outOfStock' | transloco }}</span>
               }
             </div>
 
@@ -102,17 +104,17 @@ import { Product } from '../../core/models/product.model';
             <div class="action-buttons">
               <button mat-raised-button color="primary" [disabled]="product.stockQuantity === 0" (click)="addToCart()">
                 <mat-icon>add_shopping_cart</mat-icon>
-                Add to Cart
+                {{ 'productDetail.addToCart' | transloco }}
               </button>
               <button mat-raised-button color="accent" [disabled]="product.stockQuantity === 0" (click)="buyNow()">
                 <mat-icon>flash_on</mat-icon>
-                Buy Now
+                {{ 'productDetail.buyNow' | transloco }}
               </button>
             </div>
 
             <div class="meta-tags">
               <mat-icon>local_offer</mat-icon>
-              Category: <strong>{{ product.categoryName }}</strong>
+              {{ 'productDetail.category' | transloco }}: <strong>{{ product.categoryName }}</strong>
             </div>
           </div>
         </div>
@@ -120,18 +122,18 @@ import { Product } from '../../core/models/product.model';
         <!-- Description -->
         <div class="description-section">
           <mat-tab-group>
-            <mat-tab label="Description">
+            <mat-tab [label]="'productDetail.tabDescription' | transloco">
               <div class="tab-content">
-                {{ product.description || 'No description available.' }}
+                {{ product.description || ('productDetail.noDescription' | transloco) }}
               </div>
             </mat-tab>
-            <mat-tab label="Specifications">
+            <mat-tab [label]="'productDetail.tabSpecifications' | transloco">
               <div class="tab-content">
                 <table class="specs-table">
-                  <tr><td>SKU</td><td>{{ product.sku }}</td></tr>
-                  <tr><td>Brand</td><td>{{ product.brandName }}</td></tr>
-                  <tr><td>Category</td><td>{{ product.categoryName }}</td></tr>
-                  <tr><td>In Stock</td><td>{{ product.stockQuantity }}</td></tr>
+                  <tr><td>{{ 'productDetail.sku' | transloco }}</td><td>{{ product.sku }}</td></tr>
+                  <tr><td>{{ 'productDetail.brand' | transloco }}</td><td>{{ product.brandName }}</td></tr>
+                  <tr><td>{{ 'productDetail.category' | transloco }}</td><td>{{ product.categoryName }}</td></tr>
+                  <tr><td>{{ 'productDetail.inStockLabel' | transloco }}</td><td>{{ product.stockQuantity }}</td></tr>
                 </table>
               </div>
             </mat-tab>
@@ -180,7 +182,8 @@ export class ProductDetailComponent implements OnInit {
     private productService: ProductService,
     private cartService: CartService,
     private authService: AuthService,
-    private snackBar: MatSnackBar
+    private snackBar: MatSnackBar,
+    private transloco: TranslocoService
   ) {}
 
   ngOnInit(): void {
@@ -202,12 +205,12 @@ export class ProductDetailComponent implements OnInit {
     const quantity = this.qty.value || 1;
     if (!this.authService.isAuthenticated()) {
       this.cartService.addToLocalCart({ productId: this.product.id, productName: this.product.name, productSku: this.product.sku, productImageUrl: this.selectedImage, unitPrice: this.product.price, discountPrice: this.product.discountPrice, quantity });
-      this.snackBar.open('Added to cart!', '', { duration: 2000, panelClass: 'snack-success' });
+      this.snackBar.open(this.transloco.translate('productDetail.addedToCart'), '', { duration: 2000, panelClass: 'snack-success' });
       return;
     }
     this.cartService.addItem(this.product.id, quantity).subscribe({
-      next: () => this.snackBar.open('Added to cart!', '', { duration: 2000, panelClass: 'snack-success' }),
-      error: err => this.snackBar.open(err.error?.message || 'Error', '', { duration: 3000 })
+      next: () => this.snackBar.open(this.transloco.translate('productDetail.addedToCart'), '', { duration: 2000, panelClass: 'snack-success' }),
+      error: err => this.snackBar.open(err.error?.message || this.transloco.translate('productDetail.error'), '', { duration: 3000 })
     });
   }
 

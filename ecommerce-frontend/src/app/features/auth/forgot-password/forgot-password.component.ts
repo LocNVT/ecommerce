@@ -7,6 +7,7 @@ import { MatInputModule } from '@angular/material/input';
 import { MatButtonModule } from '@angular/material/button';
 import { MatIconModule } from '@angular/material/icon';
 import { MatProgressSpinnerModule } from '@angular/material/progress-spinner';
+import { TranslocoModule } from '@jsverse/transloco';
 import { AuthService } from '../../../core/services/auth.service';
 
 @Component({
@@ -15,40 +16,40 @@ import { AuthService } from '../../../core/services/auth.service';
   imports: [
     CommonModule, ReactiveFormsModule, RouterLink,
     MatFormFieldModule, MatInputModule, MatButtonModule,
-    MatIconModule, MatProgressSpinnerModule
+    MatIconModule, MatProgressSpinnerModule, TranslocoModule
   ],
   template: `
     <div class="form-container">
       <div class="auth-header">
         <mat-icon class="auth-icon">lock_reset</mat-icon>
-        <h1>Forgot Password</h1>
-        <p>Enter your email to receive a reset link</p>
+        <h1>{{ 'auth.forgot.title' | transloco }}</h1>
+        <p>{{ 'auth.forgot.subtitle' | transloco }}</p>
       </div>
 
       @if (!submitted) {
         <form [formGroup]="form" (ngSubmit)="onSubmit()">
           <mat-form-field appearance="outline">
-            <mat-label>Email Address</mat-label>
+            <mat-label>{{ 'auth.forgot.emailAddress' | transloco }}</mat-label>
             <input matInput type="email" formControlName="email" />
             <mat-icon matSuffix>email</mat-icon>
             @if (form.get('email')?.hasError('email') && form.get('email')?.touched) {
-              <mat-error>Valid email required</mat-error>
+              <mat-error>{{ 'auth.errors.validEmail' | transloco }}</mat-error>
             }
           </mat-form-field>
 
           <button mat-raised-button color="primary" type="submit" [disabled]="loading" class="submit-btn">
-            @if (loading) { <mat-spinner diameter="20" /> } @else { Send Reset Link }
+            @if (loading) { <mat-spinner diameter="20" /> } @else { {{ 'auth.forgot.submit' | transloco }} }
           </button>
         </form>
       } @else {
         <div class="success-msg">
           <mat-icon>check_circle</mat-icon>
-          <p>If an account with that email exists, a password reset link has been sent.</p>
+          <p>{{ 'auth.forgot.successMessage' | transloco }}</p>
         </div>
       }
 
       <p class="auth-switch">
-        <a routerLink="/auth/login"><mat-icon style="vertical-align:middle;font-size:16px">arrow_back</mat-icon> Back to login</a>
+        <a routerLink="/auth/login"><mat-icon style="vertical-align:middle;font-size:16px">arrow_back</mat-icon> {{ 'auth.forgot.backToLogin' | transloco }}</a>
       </p>
     </div>
   `,

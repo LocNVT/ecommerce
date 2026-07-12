@@ -10,7 +10,9 @@ import { MatStepperModule } from '@angular/material/stepper';
 import { MatDividerModule } from '@angular/material/divider';
 import { MatSnackBar, MatSnackBarModule } from '@angular/material/snack-bar';
 import { MatProgressSpinnerModule } from '@angular/material/progress-spinner';
+import { TranslocoModule, TranslocoService } from '@jsverse/transloco';
 import { LoadingComponent } from '../../shared/components/loading/loading.component';
+import { AppCurrencyPipe } from '../../shared/pipes/app-currency.pipe';
 import { OrderService } from '../../core/services/order.service';
 import { CartService } from '../../core/services/cart.service';
 import { AuthService } from '../../core/services/auth.service';
@@ -23,12 +25,13 @@ import { Cart } from '../../core/models/cart.model';
     CommonModule, ReactiveFormsModule,
     MatFormFieldModule, MatInputModule, MatButtonModule,
     MatIconModule, MatStepperModule, MatDividerModule,
-    MatSnackBarModule, MatProgressSpinnerModule, LoadingComponent
+    MatSnackBarModule, MatProgressSpinnerModule, LoadingComponent,
+    TranslocoModule, AppCurrencyPipe
   ],
   template: `
     <div class="container checkout-container">
       <div class="page-header">
-        <h1>Checkout</h1>
+        <h1>{{ 'checkout.title' | transloco }}</h1>
       </div>
 
       @if (loadingCart) {
@@ -38,91 +41,91 @@ import { Cart } from '../../core/models/cart.model';
           <div class="checkout-form">
             <mat-stepper orientation="vertical" [linear]="true" #stepper>
               <!-- Step 1: Shipping -->
-              <mat-step [stepControl]="shippingForm" label="Shipping Address">
+              <mat-step [stepControl]="shippingForm" [label]="'checkout.shippingAddress' | transloco">
                 <form [formGroup]="shippingForm">
                   <div class="name-row">
                     <mat-form-field appearance="outline">
-                      <mat-label>First Name</mat-label>
+                      <mat-label>{{ 'checkout.firstName' | transloco }}</mat-label>
                       <input matInput formControlName="firstName" />
-                      <mat-error>Required</mat-error>
+                      <mat-error>{{ 'checkout.required' | transloco }}</mat-error>
                     </mat-form-field>
                     <mat-form-field appearance="outline">
-                      <mat-label>Last Name</mat-label>
+                      <mat-label>{{ 'checkout.lastName' | transloco }}</mat-label>
                       <input matInput formControlName="lastName" />
-                      <mat-error>Required</mat-error>
+                      <mat-error>{{ 'checkout.required' | transloco }}</mat-error>
                     </mat-form-field>
                   </div>
                   <mat-form-field appearance="outline">
-                    <mat-label>Email</mat-label>
+                    <mat-label>{{ 'checkout.email' | transloco }}</mat-label>
                     <input matInput type="email" formControlName="email" />
-                    <mat-error>Valid email required</mat-error>
+                    <mat-error>{{ 'checkout.validEmailRequired' | transloco }}</mat-error>
                   </mat-form-field>
                   <mat-form-field appearance="outline">
-                    <mat-label>Phone</mat-label>
+                    <mat-label>{{ 'checkout.phone' | transloco }}</mat-label>
                     <input matInput formControlName="phone" />
-                    <mat-error>Required</mat-error>
+                    <mat-error>{{ 'checkout.required' | transloco }}</mat-error>
                   </mat-form-field>
                   <mat-form-field appearance="outline">
-                    <mat-label>Address</mat-label>
+                    <mat-label>{{ 'checkout.address' | transloco }}</mat-label>
                     <input matInput formControlName="address" />
-                    <mat-error>Required</mat-error>
+                    <mat-error>{{ 'checkout.required' | transloco }}</mat-error>
                   </mat-form-field>
                   <div class="name-row">
                     <mat-form-field appearance="outline">
-                      <mat-label>City</mat-label>
+                      <mat-label>{{ 'checkout.city' | transloco }}</mat-label>
                       <input matInput formControlName="city" />
-                      <mat-error>Required</mat-error>
+                      <mat-error>{{ 'checkout.required' | transloco }}</mat-error>
                     </mat-form-field>
                     <mat-form-field appearance="outline">
-                      <mat-label>State</mat-label>
+                      <mat-label>{{ 'checkout.state' | transloco }}</mat-label>
                       <input matInput formControlName="state" />
-                      <mat-error>Required</mat-error>
+                      <mat-error>{{ 'checkout.required' | transloco }}</mat-error>
                     </mat-form-field>
                   </div>
                   <div class="name-row">
                     <mat-form-field appearance="outline">
-                      <mat-label>ZIP Code</mat-label>
+                      <mat-label>{{ 'checkout.zipCode' | transloco }}</mat-label>
                       <input matInput formControlName="zipCode" />
-                      <mat-error>Required</mat-error>
+                      <mat-error>{{ 'checkout.required' | transloco }}</mat-error>
                     </mat-form-field>
                     <mat-form-field appearance="outline">
-                      <mat-label>Country</mat-label>
+                      <mat-label>{{ 'checkout.country' | transloco }}</mat-label>
                       <input matInput formControlName="country" />
-                      <mat-error>Required</mat-error>
+                      <mat-error>{{ 'checkout.required' | transloco }}</mat-error>
                     </mat-form-field>
                   </div>
                   <div class="step-actions">
                     <button mat-raised-button color="primary" matStepperNext type="button">
-                      Continue <mat-icon>arrow_forward</mat-icon>
+                      {{ 'checkout.continue' | transloco }} <mat-icon>arrow_forward</mat-icon>
                     </button>
                   </div>
                 </form>
               </mat-step>
 
               <!-- Step 2: Review & Place Order -->
-              <mat-step label="Review Order">
+              <mat-step [label]="'checkout.reviewOrder' | transloco">
                 <div class="order-review">
-                  <h3>Order Items</h3>
+                  <h3>{{ 'checkout.orderItems' | transloco }}</h3>
                   @for (item of cart?.items || []; track item.id) {
                     <div class="review-item">
                       <img [src]="item.productImageUrl || 'https://via.placeholder.com/50'" class="review-img" />
                       <div class="review-details">
                         <p class="review-name">{{ item.productName }}</p>
-                        <p class="review-qty">Qty: {{ item.quantity }}</p>
+                        <p class="review-qty">{{ 'checkout.qty' | transloco }}: {{ item.quantity }}</p>
                       </div>
-                      <span class="review-total">{{ item.lineTotal | currency }}</span>
+                      <span class="review-total">{{ item.lineTotal | appCurrency }}</span>
                     </div>
                   }
 
                   <mat-form-field appearance="outline" class="full-width" style="margin-top: 16px;">
-                    <mat-label>Order Notes (optional)</mat-label>
+                    <mat-label>{{ 'checkout.orderNotes' | transloco }}</mat-label>
                     <textarea matInput [formControl]="notesControl" rows="3"></textarea>
                   </mat-form-field>
 
                   <div class="step-actions">
-                    <button mat-button matStepperPrevious><mat-icon>arrow_back</mat-icon> Back</button>
+                    <button mat-button matStepperPrevious><mat-icon>arrow_back</mat-icon> {{ 'checkout.back' | transloco }}</button>
                     <button mat-raised-button color="primary" [disabled]="placing" (click)="placeOrder()">
-                      @if (placing) { <mat-spinner diameter="20" /> } @else { <ng-container>Place Order <mat-icon>check</mat-icon></ng-container> }
+                      @if (placing) { <mat-spinner diameter="20" /> } @else { <ng-container>{{ 'checkout.placeOrder' | transloco }} <mat-icon>check</mat-icon></ng-container> }
                     </button>
                   </div>
                 </div>
@@ -132,31 +135,31 @@ import { Cart } from '../../core/models/cart.model';
 
           <!-- Order Summary Sidebar -->
           <div class="order-summary">
-            <h3>Order Summary</h3>
+            <h3>{{ 'checkout.orderSummary' | transloco }}</h3>
             <mat-divider />
             @for (item of cart?.items || []; track item.id) {
               <div class="summary-item">
                 <span>{{ item.productName }} × {{ item.quantity }}</span>
-                <span>{{ item.lineTotal | currency }}</span>
+                <span>{{ item.lineTotal | appCurrency }}</span>
               </div>
             }
             <mat-divider />
             <div class="summary-row">
-              <span>Subtotal</span>
-              <span>{{ cart?.subTotal | currency }}</span>
+              <span>{{ 'checkout.subtotal' | transloco }}</span>
+              <span>{{ cart?.subTotal | appCurrency }}</span>
             </div>
             <div class="summary-row">
-              <span>Shipping</span>
-              <span>{{ (cart?.subTotal || 0) >= 50 ? 'Free' : '$9.99' }}</span>
+              <span>{{ 'checkout.shipping' | transloco }}</span>
+              <span>{{ (cart?.subTotal || 0) >= 50 ? ('checkout.free' | transloco) : (9.99 | appCurrency) }}</span>
             </div>
             <div class="summary-row">
-              <span>Tax (8%)</span>
-              <span>{{ (cart?.subTotal || 0) * 0.08 | currency }}</span>
+              <span>{{ 'checkout.tax' | transloco }}</span>
+              <span>{{ (cart?.subTotal || 0) * 0.08 | appCurrency }}</span>
             </div>
             <mat-divider />
             <div class="summary-row total">
-              <span>Total</span>
-              <span>{{ ((cart?.subTotal || 0) + ((cart?.subTotal || 0) >= 50 ? 0 : 9.99) + (cart?.subTotal || 0) * 0.08) | currency }}</span>
+              <span>{{ 'checkout.total' | transloco }}</span>
+              <span>{{ ((cart?.subTotal || 0) + ((cart?.subTotal || 0) >= 50 ? 0 : 9.99) + (cart?.subTotal || 0) * 0.08) | appCurrency }}</span>
             </div>
           </div>
         </div>
@@ -197,7 +200,8 @@ export class CheckoutComponent implements OnInit {
     private cartService: CartService,
     private authService: AuthService,
     private router: Router,
-    private snackBar: MatSnackBar
+    private snackBar: MatSnackBar,
+    private transloco: TranslocoService
   ) {
     const user = this.authService.currentUser();
     this.shippingForm = this.fb.group({
@@ -225,7 +229,7 @@ export class CheckoutComponent implements OnInit {
 
   placeOrder(): void {
     if (!this.cart || this.cart.items.length === 0) {
-      this.snackBar.open('Your cart is empty', '', { duration: 3000 });
+      this.snackBar.open(this.transloco.translate('checkout.cartEmpty'), '', { duration: 3000 });
       return;
     }
     this.placing = true;
@@ -240,13 +244,13 @@ export class CheckoutComponent implements OnInit {
       next: res => {
         this.placing = false;
         if (res.success) {
-          this.snackBar.open('Order placed successfully!', '', { duration: 3000, panelClass: 'snack-success' });
+          this.snackBar.open(this.transloco.translate('checkout.orderPlaced'), '', { duration: 3000, panelClass: 'snack-success' });
           this.router.navigate(['/orders', res.data]);
         }
       },
       error: err => {
         this.placing = false;
-        this.snackBar.open(err.error?.message || 'Failed to place order', '', { duration: 3000, panelClass: 'snack-error' });
+        this.snackBar.open(err.error?.message || this.transloco.translate('checkout.orderFailed'), '', { duration: 3000, panelClass: 'snack-error' });
       }
     });
   }

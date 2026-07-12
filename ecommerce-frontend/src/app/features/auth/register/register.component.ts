@@ -8,6 +8,7 @@ import { MatButtonModule } from '@angular/material/button';
 import { MatIconModule } from '@angular/material/icon';
 import { MatProgressSpinnerModule } from '@angular/material/progress-spinner';
 import { MatSnackBar, MatSnackBarModule } from '@angular/material/snack-bar';
+import { TranslocoModule, TranslocoService } from '@jsverse/transloco';
 import { AuthService } from '../../../core/services/auth.service';
 
 function passwordMatchValidator(control: AbstractControl): ValidationErrors | null {
@@ -22,68 +23,68 @@ function passwordMatchValidator(control: AbstractControl): ValidationErrors | nu
   imports: [
     CommonModule, ReactiveFormsModule, RouterLink,
     MatFormFieldModule, MatInputModule, MatButtonModule,
-    MatIconModule, MatProgressSpinnerModule, MatSnackBarModule
+    MatIconModule, MatProgressSpinnerModule, MatSnackBarModule, TranslocoModule
   ],
   template: `
     <div class="form-container">
       <div class="auth-header">
         <mat-icon class="auth-icon">person_add</mat-icon>
-        <h1>Create Account</h1>
-        <p>Join us today</p>
+        <h1>{{ 'auth.register.title' | transloco }}</h1>
+        <p>{{ 'auth.register.subtitle' | transloco }}</p>
       </div>
 
       <form [formGroup]="form" (ngSubmit)="onSubmit()">
         <div class="name-row">
           <mat-form-field appearance="outline">
-            <mat-label>First Name</mat-label>
+            <mat-label>{{ 'auth.register.firstName' | transloco }}</mat-label>
             <input matInput formControlName="firstName" />
             @if (form.get('firstName')?.hasError('required') && form.get('firstName')?.touched) {
-              <mat-error>Required</mat-error>
+              <mat-error>{{ 'auth.errors.required' | transloco }}</mat-error>
             }
           </mat-form-field>
           <mat-form-field appearance="outline">
-            <mat-label>Last Name</mat-label>
+            <mat-label>{{ 'auth.register.lastName' | transloco }}</mat-label>
             <input matInput formControlName="lastName" />
             @if (form.get('lastName')?.hasError('required') && form.get('lastName')?.touched) {
-              <mat-error>Required</mat-error>
+              <mat-error>{{ 'auth.errors.required' | transloco }}</mat-error>
             }
           </mat-form-field>
         </div>
 
         <mat-form-field appearance="outline">
-          <mat-label>Email</mat-label>
+          <mat-label>{{ 'auth.email' | transloco }}</mat-label>
           <input matInput type="email" formControlName="email" />
           <mat-icon matSuffix>email</mat-icon>
           @if (form.get('email')?.hasError('email') && form.get('email')?.touched) {
-            <mat-error>Valid email required</mat-error>
+            <mat-error>{{ 'auth.errors.validEmail' | transloco }}</mat-error>
           }
         </mat-form-field>
 
         <mat-form-field appearance="outline">
-          <mat-label>Phone Number</mat-label>
+          <mat-label>{{ 'auth.register.phoneNumber' | transloco }}</mat-label>
           <input matInput formControlName="phoneNumber" />
           <mat-icon matSuffix>phone</mat-icon>
         </mat-form-field>
 
         <mat-form-field appearance="outline">
-          <mat-label>Password</mat-label>
+          <mat-label>{{ 'auth.password' | transloco }}</mat-label>
           <input matInput [type]="showPwd ? 'text' : 'password'" formControlName="password" />
           <button mat-icon-button matSuffix type="button" (click)="showPwd = !showPwd">
             <mat-icon>{{ showPwd ? 'visibility_off' : 'visibility' }}</mat-icon>
           </button>
           @if (form.get('password')?.hasError('minlength') && form.get('password')?.touched) {
-            <mat-error>Minimum 8 characters</mat-error>
+            <mat-error>{{ 'auth.errors.minPassword' | transloco }}</mat-error>
           }
         </mat-form-field>
 
         <mat-form-field appearance="outline">
-          <mat-label>Confirm Password</mat-label>
+          <mat-label>{{ 'auth.register.confirmPassword' | transloco }}</mat-label>
           <input matInput [type]="showPwd2 ? 'text' : 'password'" formControlName="confirmPassword" />
           <button mat-icon-button matSuffix type="button" (click)="showPwd2 = !showPwd2">
             <mat-icon>{{ showPwd2 ? 'visibility_off' : 'visibility' }}</mat-icon>
           </button>
           @if (form.hasError('passwordMismatch') && form.get('confirmPassword')?.touched) {
-            <mat-error>Passwords do not match</mat-error>
+            <mat-error>{{ 'auth.errors.passwordMismatch' | transloco }}</mat-error>
           }
         </mat-form-field>
 
@@ -92,12 +93,12 @@ function passwordMatchValidator(control: AbstractControl): ValidationErrors | nu
         }
 
         <button mat-raised-button color="primary" type="submit" [disabled]="loading" class="submit-btn">
-          @if (loading) { <mat-spinner diameter="20" /> } @else { Create Account }
+          @if (loading) { <mat-spinner diameter="20" /> } @else { {{ 'auth.register.submit' | transloco }} }
         </button>
       </form>
 
       <p class="auth-switch">
-        Already have an account? <a routerLink="/auth/login">Sign in</a>
+        {{ 'auth.register.haveAccount' | transloco }} <a routerLink="/auth/login">{{ 'auth.register.signIn' | transloco }}</a>
       </p>
     </div>
   `,
@@ -124,7 +125,8 @@ export class RegisterComponent {
     private fb: FormBuilder,
     private authService: AuthService,
     private router: Router,
-    private snackBar: MatSnackBar
+    private snackBar: MatSnackBar,
+    private transloco: TranslocoService
   ) {
     this.form = this.fb.group({
       firstName: ['', Validators.required],
@@ -146,13 +148,13 @@ export class RegisterComponent {
       next: res => {
         this.loading = false;
         if (res.success) {
-          this.snackBar.open('Account created!', '', { duration: 2000, panelClass: 'snack-success' });
+          this.snackBar.open(this.transloco.translate('auth.register.accountCreated'), '', { duration: 2000, panelClass: 'snack-success' });
           this.router.navigate(['/']);
         }
       },
       error: err => {
         this.loading = false;
-        this.error = err.error?.message || 'Registration failed. Please try again.';
+        this.error = err.error?.message || this.transloco.translate('auth.register.registrationFailed');
       }
     });
   }

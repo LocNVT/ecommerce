@@ -9,6 +9,7 @@ import { MatTabsModule } from '@angular/material/tabs';
 import { MatSnackBar, MatSnackBarModule } from '@angular/material/snack-bar';
 import { MatCardModule } from '@angular/material/card';
 import { MatDialogModule, MatDialog } from '@angular/material/dialog';
+import { TranslocoModule, TranslocoService } from '@jsverse/transloco';
 import { LoadingComponent } from '../../shared/components/loading/loading.component';
 import { AuthService } from '../../core/services/auth.service';
 import { UserService } from '../../core/services/user.service';
@@ -21,74 +22,75 @@ import { Address } from '../../core/models/auth.model';
     CommonModule, ReactiveFormsModule,
     MatFormFieldModule, MatInputModule, MatButtonModule,
     MatIconModule, MatTabsModule, MatSnackBarModule,
-    MatCardModule, MatDialogModule, LoadingComponent
+    MatCardModule, MatDialogModule, LoadingComponent,
+    TranslocoModule
   ],
   template: `
     <div class="container" style="padding: 32px 24px;">
-      <h1>My Profile</h1>
+      <h1>{{ 'profile.title' | transloco }}</h1>
 
       <mat-tab-group>
         <!-- Profile Info -->
-        <mat-tab label="Personal Info">
+        <mat-tab [label]="'profile.personalInfo' | transloco">
           <div class="tab-content">
             <form [formGroup]="profileForm" (ngSubmit)="saveProfile()" class="profile-form">
               <div class="name-row">
                 <mat-form-field appearance="outline">
-                  <mat-label>First Name</mat-label>
+                  <mat-label>{{ 'profile.firstName' | transloco }}</mat-label>
                   <input matInput formControlName="firstName" />
-                  <mat-error>Required</mat-error>
+                  <mat-error>{{ 'profile.required' | transloco }}</mat-error>
                 </mat-form-field>
                 <mat-form-field appearance="outline">
-                  <mat-label>Last Name</mat-label>
+                  <mat-label>{{ 'profile.lastName' | transloco }}</mat-label>
                   <input matInput formControlName="lastName" />
-                  <mat-error>Required</mat-error>
+                  <mat-error>{{ 'profile.required' | transloco }}</mat-error>
                 </mat-form-field>
               </div>
               <mat-form-field appearance="outline">
-                <mat-label>Email</mat-label>
+                <mat-label>{{ 'profile.email' | transloco }}</mat-label>
                 <input matInput [value]="currentUser?.email || ''" readonly />
-                <mat-hint>Email cannot be changed</mat-hint>
+                <mat-hint>{{ 'profile.emailCannotChange' | transloco }}</mat-hint>
               </mat-form-field>
               <mat-form-field appearance="outline">
-                <mat-label>Phone</mat-label>
+                <mat-label>{{ 'profile.phone' | transloco }}</mat-label>
                 <input matInput formControlName="phone" />
               </mat-form-field>
               <button mat-raised-button color="primary" type="submit" [disabled]="savingProfile">
-                @if (savingProfile) { Saving... } @else { Save Changes }
+                @if (savingProfile) { {{ 'profile.saving' | transloco }} } @else { {{ 'profile.saveChanges' | transloco }} }
               </button>
             </form>
 
             <div class="password-section">
-              <h3>Change Password</h3>
+              <h3>{{ 'profile.changePassword' | transloco }}</h3>
               <form [formGroup]="passwordForm" (ngSubmit)="changePassword()" class="profile-form">
                 <mat-form-field appearance="outline">
-                  <mat-label>Current Password</mat-label>
+                  <mat-label>{{ 'profile.currentPassword' | transloco }}</mat-label>
                   <input matInput [type]="showCurrent ? 'text' : 'password'" formControlName="currentPassword" />
                   <button mat-icon-button matSuffix type="button" (click)="showCurrent = !showCurrent">
                     <mat-icon>{{ showCurrent ? 'visibility_off' : 'visibility' }}</mat-icon>
                   </button>
-                  <mat-error>Required</mat-error>
+                  <mat-error>{{ 'profile.required' | transloco }}</mat-error>
                 </mat-form-field>
                 <mat-form-field appearance="outline">
-                  <mat-label>New Password</mat-label>
+                  <mat-label>{{ 'profile.newPassword' | transloco }}</mat-label>
                   <input matInput [type]="showNew ? 'text' : 'password'" formControlName="newPassword" />
                   <button mat-icon-button matSuffix type="button" (click)="showNew = !showNew">
                     <mat-icon>{{ showNew ? 'visibility_off' : 'visibility' }}</mat-icon>
                   </button>
-                  <mat-error>Minimum 8 characters required</mat-error>
+                  <mat-error>{{ 'profile.passwordMinLength' | transloco }}</mat-error>
                 </mat-form-field>
                 <mat-form-field appearance="outline">
-                  <mat-label>Confirm New Password</mat-label>
+                  <mat-label>{{ 'profile.confirmNewPassword' | transloco }}</mat-label>
                   <input matInput [type]="showConfirm ? 'text' : 'password'" formControlName="confirmPassword" />
                   <button mat-icon-button matSuffix type="button" (click)="showConfirm = !showConfirm">
                     <mat-icon>{{ showConfirm ? 'visibility_off' : 'visibility' }}</mat-icon>
                   </button>
                   @if (passwordForm.hasError('mismatch')) {
-                    <mat-error>Passwords do not match</mat-error>
+                    <mat-error>{{ 'profile.passwordsDoNotMatch' | transloco }}</mat-error>
                   }
                 </mat-form-field>
                 <button mat-raised-button color="accent" type="submit" [disabled]="savingPassword">
-                  @if (savingPassword) { Updating... } @else { Update Password }
+                  @if (savingPassword) { {{ 'profile.updating' | transloco }} } @else { {{ 'profile.updatePassword' | transloco }} }
                 </button>
               </form>
             </div>
@@ -96,13 +98,13 @@ import { Address } from '../../core/models/auth.model';
         </mat-tab>
 
         <!-- Addresses -->
-        <mat-tab label="Addresses">
+        <mat-tab [label]="'profile.addresses' | transloco">
           <div class="tab-content">
             <div class="addresses-header">
-              <h3>Saved Addresses</h3>
+              <h3>{{ 'profile.savedAddresses' | transloco }}</h3>
               <button mat-raised-button color="primary" (click)="showAddressForm = !showAddressForm">
                 <mat-icon>{{ showAddressForm ? 'close' : 'add' }}</mat-icon>
-                {{ showAddressForm ? 'Cancel' : 'Add Address' }}
+                {{ showAddressForm ? ('profile.cancel' | transloco) : ('profile.addAddress' | transloco) }}
               </button>
             </div>
 
@@ -110,52 +112,52 @@ import { Address } from '../../core/models/auth.model';
               <form [formGroup]="addressForm" (ngSubmit)="saveAddress()" class="address-form">
                 <div class="name-row">
                   <mat-form-field appearance="outline">
-                    <mat-label>First Name</mat-label>
+                    <mat-label>{{ 'profile.firstName' | transloco }}</mat-label>
                     <input matInput formControlName="firstName" />
-                    <mat-error>Required</mat-error>
+                    <mat-error>{{ 'profile.required' | transloco }}</mat-error>
                   </mat-form-field>
                   <mat-form-field appearance="outline">
-                    <mat-label>Last Name</mat-label>
+                    <mat-label>{{ 'profile.lastName' | transloco }}</mat-label>
                     <input matInput formControlName="lastName" />
-                    <mat-error>Required</mat-error>
+                    <mat-error>{{ 'profile.required' | transloco }}</mat-error>
                   </mat-form-field>
                 </div>
                 <mat-form-field appearance="outline">
-                  <mat-label>Phone</mat-label>
+                  <mat-label>{{ 'profile.phone' | transloco }}</mat-label>
                   <input matInput formControlName="phone" />
-                  <mat-error>Required</mat-error>
+                  <mat-error>{{ 'profile.required' | transloco }}</mat-error>
                 </mat-form-field>
                 <mat-form-field appearance="outline">
-                  <mat-label>Street Address</mat-label>
+                  <mat-label>{{ 'profile.streetAddress' | transloco }}</mat-label>
                   <input matInput formControlName="address" />
-                  <mat-error>Required</mat-error>
+                  <mat-error>{{ 'profile.required' | transloco }}</mat-error>
                 </mat-form-field>
                 <div class="name-row">
                   <mat-form-field appearance="outline">
-                    <mat-label>City</mat-label>
+                    <mat-label>{{ 'profile.city' | transloco }}</mat-label>
                     <input matInput formControlName="city" />
-                    <mat-error>Required</mat-error>
+                    <mat-error>{{ 'profile.required' | transloco }}</mat-error>
                   </mat-form-field>
                   <mat-form-field appearance="outline">
-                    <mat-label>State</mat-label>
+                    <mat-label>{{ 'profile.state' | transloco }}</mat-label>
                     <input matInput formControlName="state" />
-                    <mat-error>Required</mat-error>
+                    <mat-error>{{ 'profile.required' | transloco }}</mat-error>
                   </mat-form-field>
                 </div>
                 <div class="name-row">
                   <mat-form-field appearance="outline">
-                    <mat-label>ZIP Code</mat-label>
+                    <mat-label>{{ 'profile.zipCode' | transloco }}</mat-label>
                     <input matInput formControlName="zipCode" />
-                    <mat-error>Required</mat-error>
+                    <mat-error>{{ 'profile.required' | transloco }}</mat-error>
                   </mat-form-field>
                   <mat-form-field appearance="outline">
-                    <mat-label>Country</mat-label>
+                    <mat-label>{{ 'profile.country' | transloco }}</mat-label>
                     <input matInput formControlName="country" />
-                    <mat-error>Required</mat-error>
+                    <mat-error>{{ 'profile.required' | transloco }}</mat-error>
                   </mat-form-field>
                 </div>
                 <button mat-raised-button color="primary" type="submit" [disabled]="savingAddress">
-                  @if (savingAddress) { Saving... } @else { Save Address }
+                  @if (savingAddress) { {{ 'profile.saving' | transloco }} } @else { {{ 'profile.saveAddress' | transloco }} }
                 </button>
               </form>
             }
@@ -165,7 +167,7 @@ import { Address } from '../../core/models/auth.model';
             } @else if (addresses.length === 0 && !showAddressForm) {
               <div class="empty-addresses">
                 <mat-icon>location_off</mat-icon>
-                <p>No saved addresses yet.</p>
+                <p>{{ 'profile.noAddresses' | transloco }}</p>
               </div>
             } @else {
               <div class="addresses-grid">
@@ -178,7 +180,7 @@ import { Address } from '../../core/models/auth.model';
                       <p>{{ addr.country }}</p>
                       <p>{{ addr.phone }}</p>
                       @if (addr.isDefault) {
-                        <span class="default-badge">Default</span>
+                        <span class="default-badge">{{ 'profile.default' | transloco }}</span>
                       }
                     </mat-card-content>
                   </mat-card>
@@ -226,7 +228,8 @@ export class ProfileComponent implements OnInit {
     private fb: FormBuilder,
     private authService: AuthService,
     private userService: UserService,
-    private snackBar: MatSnackBar
+    private snackBar: MatSnackBar,
+    private transloco: TranslocoService
   ) {
     const user = this.authService.currentUser();
     this.profileForm = this.fb.group({
@@ -270,9 +273,9 @@ export class ProfileComponent implements OnInit {
     this.userService.updateProfile(this.profileForm.value).subscribe({
       next: res => {
         this.savingProfile = false;
-        if (res.success) this.snackBar.open('Profile updated!', '', { duration: 2000, panelClass: 'snack-success' });
+        if (res.success) this.snackBar.open(this.transloco.translate('profile.profileUpdated'), '', { duration: 2000, panelClass: 'snack-success' });
       },
-      error: () => { this.savingProfile = false; this.snackBar.open('Update failed', '', { duration: 3000 }); }
+      error: () => { this.savingProfile = false; this.snackBar.open(this.transloco.translate('profile.updateFailed'), '', { duration: 3000 }); }
     });
   }
 
@@ -283,9 +286,9 @@ export class ProfileComponent implements OnInit {
     this.userService.changePassword(currentPassword, newPassword).subscribe({
       next: res => {
         this.savingPassword = false;
-        if (res.success) { this.passwordForm.reset(); this.snackBar.open('Password changed!', '', { duration: 2000, panelClass: 'snack-success' }); }
+        if (res.success) { this.passwordForm.reset(); this.snackBar.open(this.transloco.translate('profile.passwordChanged'), '', { duration: 2000, panelClass: 'snack-success' }); }
       },
-      error: err => { this.savingPassword = false; this.snackBar.open(err.error?.message || 'Failed', '', { duration: 3000 }); }
+      error: err => { this.savingPassword = false; this.snackBar.open(err.error?.message || this.transloco.translate('profile.failed'), '', { duration: 3000 }); }
     });
   }
 
@@ -299,10 +302,10 @@ export class ProfileComponent implements OnInit {
           this.addresses.push(res.data);
           this.addressForm.reset({ country: 'US' });
           this.showAddressForm = false;
-          this.snackBar.open('Address saved!', '', { duration: 2000, panelClass: 'snack-success' });
+          this.snackBar.open(this.transloco.translate('profile.addressSaved'), '', { duration: 2000, panelClass: 'snack-success' });
         }
       },
-      error: () => { this.savingAddress = false; this.snackBar.open('Failed to save address', '', { duration: 3000 }); }
+      error: () => { this.savingAddress = false; this.snackBar.open(this.transloco.translate('profile.addressSaveFailed'), '', { duration: 3000 }); }
     });
   }
 }

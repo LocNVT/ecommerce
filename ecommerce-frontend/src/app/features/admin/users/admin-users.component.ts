@@ -9,6 +9,7 @@ import { MatPaginatorModule, PageEvent } from '@angular/material/paginator';
 import { MatChipsModule } from '@angular/material/chips';
 import { LoadingComponent } from '../../../shared/components/loading/loading.component';
 import { UserService } from '../../../core/services/user.service';
+import { TranslocoModule } from '@jsverse/transloco';
 
 interface AdminUser {
   id: number;
@@ -25,17 +26,18 @@ interface AdminUser {
   standalone: true,
   imports: [
     CommonModule, MatTableModule, MatButtonModule, MatIconModule,
-    MatFormFieldModule, MatInputModule, MatPaginatorModule, MatChipsModule, LoadingComponent
+    MatFormFieldModule, MatInputModule, MatPaginatorModule, MatChipsModule, LoadingComponent,
+    TranslocoModule
   ],
   template: `
     <div class="admin-content">
       <div class="page-header">
-        <h1>Customers</h1>
+        <h1>{{ 'admin.users.title' | transloco }}</h1>
       </div>
 
       <div class="search-bar">
         <mat-form-field appearance="outline">
-          <mat-label>Search customers...</mat-label>
+          <mat-label>{{ 'admin.users.searchPlaceholder' | transloco }}</mat-label>
           <input matInput (input)="onSearch($event)" />
           <mat-icon matSuffix>search</mat-icon>
         </mat-form-field>
@@ -46,7 +48,7 @@ interface AdminUser {
       } @else {
         <table mat-table [dataSource]="filteredUsers" class="data-table">
           <ng-container matColumnDef="name">
-            <th mat-header-cell *matHeaderCellDef>Name</th>
+            <th mat-header-cell *matHeaderCellDef>{{ 'admin.common.name' | transloco }}</th>
             <td mat-cell *matCellDef="let u">
               <div class="user-cell">
                 <div class="avatar">{{ u.firstName[0] }}{{ u.lastName[0] }}</div>
@@ -55,21 +57,21 @@ interface AdminUser {
             </td>
           </ng-container>
           <ng-container matColumnDef="email">
-            <th mat-header-cell *matHeaderCellDef>Email</th>
+            <th mat-header-cell *matHeaderCellDef>{{ 'admin.users.email' | transloco }}</th>
             <td mat-cell *matCellDef="let u">{{ u.email }}</td>
           </ng-container>
           <ng-container matColumnDef="role">
-            <th mat-header-cell *matHeaderCellDef>Role</th>
+            <th mat-header-cell *matHeaderCellDef>{{ 'admin.users.role' | transloco }}</th>
             <td mat-cell *matCellDef="let u">
               <span class="role-badge" [class.admin-role]="u.role === 'Admin'">{{ u.role }}</span>
             </td>
           </ng-container>
           <ng-container matColumnDef="orders">
-            <th mat-header-cell *matHeaderCellDef>Orders</th>
+            <th mat-header-cell *matHeaderCellDef>{{ 'admin.users.orders' | transloco }}</th>
             <td mat-cell *matCellDef="let u">{{ u.orderCount || 0 }}</td>
           </ng-container>
           <ng-container matColumnDef="joined">
-            <th mat-header-cell *matHeaderCellDef>Joined</th>
+            <th mat-header-cell *matHeaderCellDef>{{ 'admin.users.joined' | transloco }}</th>
             <td mat-cell *matCellDef="let u">{{ u.createdAt | date:'mediumDate' }}</td>
           </ng-container>
           <tr mat-header-row *matHeaderRowDef="columns"></tr>
