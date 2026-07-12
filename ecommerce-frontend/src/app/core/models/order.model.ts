@@ -18,6 +18,36 @@ export const OrderStatusLabels: Record<number, string> = {
   7: 'Refunded'
 };
 
+/** Maps a numeric OrderStatus to its orderStatus.* translation key. */
+export const OrderStatusKeys: Record<number, string> = {
+  1: 'pending',
+  2: 'confirmed',
+  3: 'processing',
+  4: 'shipped',
+  5: 'delivered',
+  6: 'cancelled',
+  7: 'refunded'
+};
+
+/**
+ * Mirrors the backend's OrderStatusPolicy (ECommerce.Domain/Policies/OrderStatusPolicy.cs).
+ * Used to render only legal next-status actions; the backend is the source of truth and
+ * still rejects illegal transitions independently.
+ */
+export const ORDER_STATUS_TRANSITIONS: Record<number, OrderStatus[]> = {
+  [OrderStatus.Pending]: [OrderStatus.Confirmed, OrderStatus.Cancelled],
+  [OrderStatus.Confirmed]: [OrderStatus.Processing, OrderStatus.Cancelled],
+  [OrderStatus.Processing]: [OrderStatus.Shipped, OrderStatus.Cancelled],
+  [OrderStatus.Shipped]: [OrderStatus.Delivered],
+  [OrderStatus.Delivered]: [OrderStatus.Refunded],
+  [OrderStatus.Cancelled]: [],
+  [OrderStatus.Refunded]: []
+};
+
+export function allowedNextStatuses(status: OrderStatus): OrderStatus[] {
+  return ORDER_STATUS_TRANSITIONS[status] ?? [];
+}
+
 export interface Order {
   id: number;
   orderNumber: string;

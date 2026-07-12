@@ -28,4 +28,8 @@ export class OrderService {
   updateStatus(id: number, status: number): Observable<ApiResponse<boolean>> {
     return this.http.patch<ApiResponse<boolean>>(`${this.baseUrl}/${id}/status`, { status });
   }
+
+  cancelOrder(id: number): Observable<ApiResponse<boolean>> {
+    return this.http.post<ApiResponse<boolean>>(`${this.baseUrl}/${id}/cancel`, {});
+  }
 }

@@ -6,9 +6,12 @@ import { MatButtonModule } from '@angular/material/button';
 import { MatIconModule } from '@angular/material/icon';
 import { MatChipsModule } from '@angular/material/chips';
 import { MatPaginatorModule, PageEvent } from '@angular/material/paginator';
+import { MatSnackBar, MatSnackBarModule } from '@angular/material/snack-bar';
+import { TranslocoModule, TranslocoService } from '@jsverse/transloco';
 import { LoadingComponent } from '../../shared/components/loading/loading.component';
+import { AppCurrencyPipe } from '../../shared/pipes/app-currency.pipe';
 import { OrderService } from '../../core/services/order.service';
-import { Order, OrderStatusLabels } from '../../core/models/order.model';
+import { Order, OrderStatus, OrderStatusKeys } from '../../core/models/order.model';
 import { PagedResult } from '../../core/models/api-response.model';
 
 @Component({
@@ -17,12 +20,13 @@ import { PagedResult } from '../../core/models/api-response.model';
   imports: [
     CommonModule, RouterLink,
     MatTableModule, MatButtonModule, MatIconModule,
-    MatChipsModule, MatPaginatorModule, LoadingComponent
+    MatChipsModule, MatPaginatorModule, MatSnackBarModule, LoadingComponent,
+    TranslocoModule, AppCurrencyPipe
   ],
   template: `
     <div class="container" style="padding: 32px 24px;">
       <div class="page-header">
-        <h1>My Orders</h1>
+        <h1>{{ 'orders.title' | transloco }}</h1>
       </div>
 
       @if (loading) {
@@ -30,9 +34,9 @@ import { PagedResult } from '../../core/models/api-response.model';
       } @else if (orders.length === 0) {
         <div class="empty-state">
           <mat-icon>receipt_long</mat-icon>
-          <h3>No orders yet</h3>
-          <p>Start shopping to see your orders here.</p>
-          <a mat-raised-button color="primary" routerLink="/products">Shop Now</a>
+          <h3>{{ 'orders.emptyTitle' | transloco }}</h3>
+          <p>{{ 'orders.emptyMessage' | transloco }}</p>
+          <a mat-raised-button color="primary" routerLink="/products">{{ 'orders.shopNow' | transloco }}</a>
         </div>
       } @else {
         <div class="orders-list">
@@ -45,18 +49,25 @@ import { PagedResult } from '../../core/models/api-response.model';
                 </div>
                 <div class="order-status">
                   <span class="status-badge" [class]="'status-' + order.status">
-                    {{ orderStatusLabel(order.status) }}
+                    {{ ('orderStatus.' + orderStatusKey(order.status)) | transloco }}
                   </span>
                 </div>
               </div>
               <div class="order-body">
                 <div class="order-meta">
-                  <span><mat-icon>inventory_2</mat-icon> {{ order.itemCount }} items</span>
-                  <span><mat-icon>payments</mat-icon> {{ order.totalAmount | currency }}</span>
+                  <span><mat-icon>inventory_2</mat-icon> {{ order.itemCount }} {{ 'orders.items' | transloco }}</span>
+                  <span><mat-icon>payments</mat-icon> {{ order.totalAmount | appCurrency }}</span>
                 </div>
-                <a mat-button color="primary" [routerLink]="['/orders', order.id]">
-                  View Details <mat-icon>arrow_forward</mat-icon>
-                </a>
+                <div class="order-actions">
+                  @if (order.status === pendingStatus) {
+                    <button mat-stroked-button color="warn" (click)="cancelOrder(order)">
+                      {{ 'orders.cancelOrder' | transloco }}
+                    </button>
+                  }
+                  <a mat-button color="primary" [routerLink]="['/orders', order.id]">
+                    {{ 'orders.viewDetails' | transloco }} <mat-icon>arrow_forward</mat-icon>
+                  </a>
+                </div>
               </div>
             </div>
           }
@@ -86,6 +97,7 @@ import { PagedResult } from '../../core/models/api-response.model';
     .status-6 { background: #ffebee; color: #c62828; }
     .status-7 { background: #f3e5f5; color: #6a1b9a; }
     .order-body { display: flex; justify-content: space-between; align-items: center; }
+    .order-actions { display: flex; align-items: center; gap: 8px; }
     .order-meta { display: flex; gap: 20px; color: #555; font-size: .9rem; span { display: flex; align-items: center; gap: 4px; } mat-icon { font-size: 1.1rem; } }
     .empty-state { text-align: center; padding: 80px 24px; mat-icon { font-size: 4rem; width: 4rem; height: 4rem; color: #ddd; } }
   `]
@@ -95,8 +107,13 @@ export class OrdersComponent implements OnInit {
   pagedResult: PagedResult<Order> | null = null;
   loading = true;
   page = 1;
+  pendingStatus = OrderStatus.Pending;
 
-  constructor(private orderService: OrderService) {}
+  constructor(
+    private orderService: OrderService,
+    private snackBar: MatSnackBar,
+    private transloco: TranslocoService
+  ) {}
 
   ngOnInit(): void { this.loadOrders(); }
 
@@ -113,5 +130,22 @@ export class OrdersComponent implements OnInit {
 
   onPageChange(event: PageEvent): void { this.page = event.pageIndex + 1; this.loadOrders(); }
 
-  orderStatusLabel(status: number): string { return OrderStatusLabels[status] || 'Unknown'; }
+  orderStatusKey(status: number): string {
+    return OrderStatusKeys[status] ?? 'pending';
+  }
+
+  cancelOrder(order: Order): void {
+    if (!confirm(this.transloco.translate('orders.cancelConfirm'))) return;
+    this.orderService.cancelOrder(order.id).subscribe({
+      next: res => {
+        if (res.success) {
+          order.status = OrderStatus.Cancelled;
+          this.snackBar.open(this.transloco.translate('orders.cancelSuccess'), '', { duration: 2000, panelClass: 'snack-success' });
+        }
+      },
+      error: err => this.snackBar.open(
+        err.error?.message || this.transloco.translate('orders.cancelFailed'),
+        '', { duration: 3000, panelClass: 'snack-error' })
+    });
+  }
 }

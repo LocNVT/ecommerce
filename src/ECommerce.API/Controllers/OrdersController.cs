@@ -53,6 +53,14 @@ public class OrdersController : BaseController
     [Authorize(Roles = "Admin")]
     public async Task<IActionResult> UpdateStatus(int id, [FromBody] UpdateStatusRequest request, CancellationToken ct)
         => OkResponse(await Mediator.Send(new UpdateOrderStatusCommand(id, request.Status), ct));
+
+    /// <summary>Cancel own pending order</summary>
+    [HttpPost("{id:int}/cancel")]
+    public async Task<IActionResult> CancelOrder(
+        int id,
+        [FromServices] ICurrentUserService currentUser,
+        CancellationToken ct)
+        => OkResponse(await Mediator.Send(new CancelOrderCommand(id, currentUser.UserId!.Value), ct));
 }
 
 public record PlaceOrderRequest(
